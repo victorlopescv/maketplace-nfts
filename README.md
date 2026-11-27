@@ -110,7 +110,7 @@ const mock = (path, body, method = 'POST') =>
 await mock('failures', { method: 'GET', match: '/api/nfts', status: 503, times: 3 }) // 3 falhas de catálogo
 await mock('session/expire') // expira a sessão atual
 await mock('nfts/emerald-ape-042', { price: '9.99' }, 'PATCH') // muda o preço (evento nft.updated)
-await mock('orders/<id>/resolve')                  // resolve o pedido pendente agora (o desfecho vem do cenário)
+await mock('orders/<id>/resolve') // resolve o pedido pendente agora (o desfecho vem do cenário)
 await mock('realtime/drop') // perde um evento (a reconexão reconcilia)
 await mock('realtime/duplicate-last') // reenvia o último evento (deve ser ignorado)
 await mock('realtime/emit-stale') // emite versão antiga (deve ser ignorada)

@@ -21,6 +21,11 @@ main.tsx ──► mocks ──────┘   (só main.tsx importa src/mocks
   wallets, account), com `api.ts` (queries e mutations), hooks e componentes. Uma feature só importa
   outra pelo `index.ts`.
 - **shared:** cliente HTTP único, Socket.IO, sessão, componentes e utilitários.
+- **components/ui (shadcn/ui):** componentes gerados pelo CLI e adaptados aos tokens do projeto
+  (em português, sem `sm:`/`md:`): `button` e `input` (botões e campos), `dialog` (modal de login e
+  cadastro), `sheet` (drawer de filtros), `dropdown-menu` (menu da conta), `slider` (faixa de preço),
+  `skeleton` (carregamento, com o shimmer do projeto), `label` (rótulos dos formulários), `badge` (selo
+  do carrinho) e `sonner` (avisos).
 - **contracts:** schemas zod, **fonte única** dos tipos de transporte. Toda resposta, evento, search
   param e corpo é validado na borda; nada de `any` nem `as` para calar erro (o ESLint falha).
 
@@ -67,9 +72,11 @@ Todo evento traz `eventId`, `resource {type, id}`, `version`, `occurredAt` e, no
 - O token fica em `localStorage` e vai em `Authorization: Bearer`. **Limitação:** sem httpOnly (não há
   servidor que defina o cookie); a CSP restritiva reduz o risco de XSS que o exporia.
 - Sessão expirada (401) limpa o cache privado, pede o login de novo (modal) e **volta ao destino** depois (`safeRedirect`
-  recusa URLs externas). **Logout** = desconectar o socket + `queryClient.clear()`, então nada de um
+  recusa URLs externas). **Logout** = desconectar o socket + zerar o cache privado (`clearPrivateCache`), então nada de um
   usuário aparece para o próximo.
-- Chaves privadas do cache começam por `['me', userId, …]`.
+- Chaves privadas do cache: `['me', userId, …]`, `['cart', …]` e `['quote', …]`. Login, logout e expiração as
+  **zeram** (`resetQueries`) em vez de apagar o cache inteiro: assim as telas abertas continuam ligadas ao
+  cache e seguem recebendo eventos em tempo real e invalidações (o catálogo é público e não é tocado).
 
 ## 5. Carrinho
 
@@ -120,8 +127,12 @@ envio em andamento fica guardado para ser retomado após refresh.
 
 CSP restritiva (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `nosniff`,
 `Referrer-Policy` e `Permissions-Policy` definidos em `vercel.json` e aplicados também no `vite preview`,
-então os testes rodam sob os mesmos headers da produção. A CSP segue a ADR-0002 sem relaxamentos (sem
-`unsafe-inline` nem `unsafe-eval`); por isso o zod roda sem JIT (seção 10).
+então os testes rodam sob os mesmos headers da produção. A CSP segue a ADR-0002 (sem `unsafe-inline` nem
+`unsafe-eval`); por isso o zod roda sem JIT (seção 10). Única adição: `style-src 'self'` com **três hashes
+SHA-256** (não `unsafe-inline`), que liberam exatamente os CSS que bibliotecas injetam como `<style>`: o
+`sonner` (avisos, 2 blocos) e o bloqueio de rolagem do Radix quando um diálogo, drawer ou menu abre.
+Sem eles, os avisos ficam sem estilo. Atualizar o `sonner` ou o Radix pode mudar os hashes: o navegador
+indica o novo no console e basta trocá-lo no `vercel.json`.
 
 ## 10. Performance
 
@@ -142,7 +153,7 @@ sustenta a nota no mobile (4× CPU, 4G simulado):
   `new Function`, que a CSP (sem `unsafe-eval`) bloqueia e registra como erro. A validação é idêntica.
 - **Sourcemaps** de produção ligados (depuração e auditoria de boas práticas).
 
-A margem do Performance mobile é curta (90 contra a meta de 90): o LCP simulado (~3,4 s) é limitado pela
+O Performance mobile fica em 88 a 89 (meta 90; as outras categorias em 100 e o desktop em 100), com a justificativa em `lighthouse/RESULTADOS.md`: o LCP simulado (~3,4 s) é limitado pela
 cadeia app → mocks → service worker → API → imagem, que só existe porque o "backend" roda no navegador.
 
 ## 11. Limitações conhecidas
