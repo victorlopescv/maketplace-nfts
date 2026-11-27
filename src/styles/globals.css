@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Tokens de design (Tailwind 4: tudo em @theme; cada --color-* vira bg-*, text-*, border-*, ring-*...).
+ * Paleta amostrada do layout (frontend-mkt-nfes.png). Fonte: Roboto Mono (local, via Fontsource).
+ */
+@theme {
+  --font-sans: 'Roboto Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Paleta */
+  --color-cream: #f5f1eb; /* texto principal */
+  --color-orange: #e89b55; /* destaque: preços, link ativo */
+  --color-orange-detail: #d28a4c; /* botões, círculos, bordas, ícones */
+  --color-beige: #cfb28c; /* texto secundário */
+  --color-brown: #241612; /* superfícies: cards, painéis */
+  --color-brown-warm: #38220f; /* faixas e campos de formulário */
+  --color-brown-dark: #140d0a; /* fundo da página */
+
+  /* Papéis semânticos (nomes que o shadcn/ui espera) */
+  --color-background: var(--color-brown-dark);
+  --color-foreground: var(--color-cream);
+  --color-card: var(--color-brown);
+  --color-card-foreground: var(--color-cream);
+  --color-popover: var(--color-brown);
+  --color-popover-foreground: var(--color-cream);
+  --color-primary: var(--color-orange-detail);
+  --color-primary-foreground: var(--color-brown-dark);
+  --color-secondary: var(--color-brown);
+  --color-secondary-foreground: var(--color-beige);
+  --color-muted: var(--color-brown);
+  --color-muted-foreground: var(--color-beige);
+  --color-accent: var(--color-brown-warm);
+  --color-accent-foreground: var(--color-cream);
+  --color-border: color-mix(in oklab, var(--color-orange-detail) 35%, transparent);
+  --color-input: color-mix(in oklab, var(--color-orange-detail) 35%, transparent);
+  --color-ring: var(--color-orange);
+}
+
+/* Skeleton com shimmer (enunciado §8). Respeita prefers-reduced-motion. */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-brown-warm);
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-cream) 10%, transparent),
+      transparent
+    );
+    animation: shimmer 1.5s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+    }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* Foco sempre visível (WCAG 2.4.7), em qualquer elemento interativo. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
