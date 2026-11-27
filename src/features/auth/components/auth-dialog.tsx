@@ -66,7 +66,7 @@ export function AuthDialog() {
           event.preventDefault()
           authDialog.takeReturnFocus()?.focus()
         }}
-        className="inset-0 block h-dvh max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-card p-6 text-card-foreground shadow-none lg:inset-auto lg:top-1/2 lg:left-1/2 lg:h-auto lg:max-h-[94dvh] lg:max-w-md lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-3xl lg:border lg:border-border lg:p-8 lg:shadow-lg"
+        className="inset-0 block h-dvh max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-card p-6 text-card-foreground shadow-none lg:inset-auto lg:top-1/2 lg:left-1/2 lg:h-auto lg:max-h-[94dvh] lg:max-w-md lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-3xl lg:border lg:border-border lg:px-8 lg:py-4 lg:shadow-lg"
       >
         <div className="mx-auto w-full max-w-md">
           <p
