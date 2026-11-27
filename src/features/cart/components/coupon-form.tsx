@@ -3,6 +3,7 @@ import { useId, useState, type SubmitEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { CouponBodySchema, type Cart } from '@/contracts'
 import { isApiError } from '@/shared/api/api-error'
 
@@ -65,9 +66,9 @@ export function CouponForm({ applied }: { applied: Cart['coupon'] }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
-      <label htmlFor={`${id}-cupom`} className="font-medium">
+      <Label htmlFor={`${id}-cupom`} className="gap-0">
         Código promocional
-      </label>
+      </Label>
       <div className="flex gap-2">
         <Input
           id={`${id}-cupom`}

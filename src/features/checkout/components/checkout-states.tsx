@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/shared/components/empty-state'
 import { ErrorState } from '@/shared/components/error-state'
 import { PageContainer } from '@/shared/components/page-container'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 /** Carregando: duas colunas com as mesmas dimensões da tela pronta (sem salto de layout). */
 export function CheckoutLoading() {

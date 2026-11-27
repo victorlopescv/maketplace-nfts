@@ -3,6 +3,7 @@ import { useId, useState, type SubmitEvent } from 'react'
 import { EmailSchema } from '@/contracts'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 type Feedback = { kind: 'error' | 'success'; message: string }
 
@@ -29,9 +30,9 @@ export function NewsletterForm() {
     <div>
       <h2 className="text-base leading-tight font-bold">Antecipe-se ao próximo lançamento</h2>
       <form onSubmit={onSubmit} noValidate className="mt-3 flex gap-0">
-        <label htmlFor={`${id}-email`} className="sr-only">
+        <Label htmlFor={`${id}-email`} className="sr-only">
           Seu e-mail
-        </label>
+        </Label>
         <Input
           id={`${id}-email`}
           type="email"

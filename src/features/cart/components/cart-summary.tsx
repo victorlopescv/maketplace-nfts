@@ -5,7 +5,7 @@ import { useAuthPrompt } from '@/features/auth'
 import { useSession } from '@/shared/session/use-session'
 import type { Cart, Quote } from '@/contracts'
 import { ErrorState } from '@/shared/components/error-state'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatEthDisplay } from '@/shared/lib/eth'
 
 import { useCartQuote } from '../api'

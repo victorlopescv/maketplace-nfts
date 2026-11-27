@@ -114,7 +114,10 @@ export function SiteHeader() {
             </Link>
           </Button>
           {session ? (
-            <UserMenu name={current?.user.displayName ?? 'Minha conta'} avatarUrl={current?.user.avatarUrl ?? null} />
+            <UserMenu
+              name={current?.user.displayName ?? 'Minha conta'}
+              avatarUrl={current?.user.avatarUrl ?? null}
+            />
           ) : (
             <Button
               className="ml-2 hidden lg:inline-flex"

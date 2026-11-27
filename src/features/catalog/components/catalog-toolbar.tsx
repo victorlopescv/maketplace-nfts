@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Sheet,
   SheetContent,
@@ -49,9 +50,9 @@ export function CatalogToolbar({ search, update, statusText, mobileFilters }: Ca
             update({ q: term === '' ? undefined : term })
           }}
         >
-          <label htmlFor="busca-campo" className="sr-only">
+          <Label htmlFor="busca-campo" className="sr-only">
             Buscar NFTs por nome, token ou coleção
-          </label>
+          </Label>
           <Input
             ref={inputRef}
             id="busca-campo"

@@ -1,7 +1,7 @@
-import { Slider } from 'radix-ui'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
 import { formatEthDisplay } from '@/shared/lib/eth'
 
 type PriceFilterProps = {
@@ -13,9 +13,10 @@ type PriceFilterProps = {
 }
 
 const STEP = 0.01
+const THUMB_LABELS = ['Preço mínimo', 'Preço máximo']
 
 /**
- * Faixa de preço com dois polegares (Radix Slider: teclado, setas, Home/End, `aria-valuetext`).
+ * Faixa de preço com dois polegares (Slider do shadcn/ui sobre o Radix: teclado, setas, Home/End, `aria-valuetext`).
  * O valor só vai para a URL em "Aplicar" (evita uma consulta por pixel arrastado).
  * Deixe a `key` mudar quando a URL mudar, para o controle voltar ao valor aplicado.
  */
@@ -35,28 +36,17 @@ export function PriceFilter({ range, applied, onApply }: PriceFilterProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Slider.Root
-        className="relative flex h-6 w-full touch-none items-center select-none"
+      <Slider
         min={low}
         max={high}
         step={STEP}
         value={values}
         disabled={disabled}
+        thumbLabels={THUMB_LABELS}
         onValueChange={([from = low, to = high]) => {
           setValues([from, to])
         }}
-      >
-        <Slider.Track className="relative h-1 grow rounded-full bg-brown-warm">
-          <Slider.Range className="absolute h-full rounded-full bg-orange-detail" />
-        </Slider.Track>
-        {['Preço mínimo', 'Preço máximo'].map((label) => (
-          <Slider.Thumb
-            key={label}
-            aria-label={label}
-            className="block size-6 rounded-full border-2 border-orange bg-brown-dark transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          />
-        ))}
-      </Slider.Root>
+      />
       <p>
         Preço: {formatEthDisplay(values[0].toFixed(2))} – {formatEthDisplay(values[1].toFixed(2))}{' '}
         ETH

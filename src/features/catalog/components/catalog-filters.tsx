@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { Network, NftPage } from '@/contracts'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 import { hasActiveFilters, type CatalogPatch, type CatalogSearch } from '../catalog-search'
 import { NETWORK_LABELS } from '../constants'

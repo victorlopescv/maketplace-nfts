@@ -4,7 +4,9 @@ import { authDialog } from '../auth-dialog-store'
 
 // O diálogo (react-hook-form, Radix Dialog, formulários) não é necessário para pintar a página:
 // só baixa na primeira vez que o usuário o abre. Tira esse peso do caminho crítico do LCP.
-const AuthDialog = lazy(() => import('./auth-dialog').then((module) => ({ default: module.AuthDialog })))
+const AuthDialog = lazy(() =>
+  import('./auth-dialog').then((module) => ({ default: module.AuthDialog })),
+)
 
 const subscribe = (listener: () => void): (() => void) => authDialog.subscribe(listener)
 

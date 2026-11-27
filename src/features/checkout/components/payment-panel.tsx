@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/shared/components/error-state'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 import type { CheckoutModel } from '../hooks/use-checkout'
 import { OrderSummary } from './order-summary'

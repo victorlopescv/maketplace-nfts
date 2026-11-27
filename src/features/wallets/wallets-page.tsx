@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Wallet, WalletRole } from '@/contracts'
 import { ErrorState } from '@/shared/components/error-state'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 import { useWallets } from './api'
 import { WalletForm } from './components/wallet-form'

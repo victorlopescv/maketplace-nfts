@@ -1,5 +1,5 @@
 import { PageContainer } from '@/shared/components/page-container'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 /** Mesma estrutura e dimensões do detalhe pronto (imagem quadrada + coluna de texto): sem CLS. */
 export function NftDetailSkeleton() {

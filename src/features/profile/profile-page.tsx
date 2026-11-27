@@ -1,5 +1,5 @@
 import { ErrorState } from '@/shared/components/error-state'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 import { useProfile } from './api'
 import { AvatarEditor } from './components/avatar-editor'

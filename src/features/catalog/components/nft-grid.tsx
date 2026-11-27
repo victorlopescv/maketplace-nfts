@@ -1,5 +1,5 @@
 import type { Nft } from '@/contracts'
-import { Skeleton } from '@/shared/components/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 import { NftCard } from './nft-card'
 

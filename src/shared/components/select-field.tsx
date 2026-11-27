@@ -1,5 +1,6 @@
 import { useId, type ComponentProps } from 'react'
 
+import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
 type SelectFieldProps = Omit<ComponentProps<'select'>, 'id'> & {
@@ -24,14 +25,14 @@ export function SelectField({
   const errorId = `${id}-erro`
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-medium">
+      <Label htmlFor={id} className="gap-0">
         {label}
         {required ? (
           <span aria-hidden="true" className="ml-1 text-orange">
             *
           </span>
         ) : null}
-      </label>
+      </Label>
       <select
         id={id}
         aria-required={required}

@@ -1,21 +1,26 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronDown, LogOut, User, Wallet } from 'lucide-react'
-import { DropdownMenu } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useLogout } from '@/features/auth'
 
-const ITEM_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 outline-none data-[highlighted]:bg-accent'
+const ITEM_CLASS = 'min-h-11 cursor-pointer rounded-lg px-3 py-0'
+const ICON_CLASS = 'size-4 text-current'
 
 type UserMenuProps = { name: string; avatarUrl: string | null }
 
-/** Menu da conta (Radix DropdownMenu: teclado, foco e Esc de graça). Só no desktop. */
+/** Menu da conta (DropdownMenu do shadcn/ui sobre o Radix: teclado, foco e Esc de graça). Só no desktop. */
 export function UserMenu({ name, avatarUrl }: UserMenuProps) {
   const logout = useLogout()
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
           className="ml-2 hidden lg:inline-flex"
@@ -35,36 +40,34 @@ export function UserMenu({ name, avatarUrl }: UserMenuProps) {
           <span className="max-w-32 truncate">{name}</span>
           <ChevronDown />
         </Button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={8}
-          className="z-50 min-w-52 rounded-xl border border-border bg-card p-1 text-card-foreground shadow-lg"
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className="min-w-52 rounded-xl border-border bg-card text-card-foreground shadow-lg"
+      >
+        <DropdownMenuItem asChild className={ITEM_CLASS}>
+          <Link to="/conta/perfil">
+            <User className={ICON_CLASS} />
+            Meu perfil
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className={ITEM_CLASS}>
+          <Link to="/conta/carteiras">
+            <Wallet className={ICON_CLASS} />
+            Carteiras
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className={ITEM_CLASS}
+          onSelect={() => {
+            logout.mutate()
+          }}
         >
-          <DropdownMenu.Item asChild className={ITEM_CLASS}>
-            <Link to="/conta/perfil">
-              <User className="size-4" />
-              Meu perfil
-            </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item asChild className={ITEM_CLASS}>
-            <Link to="/conta/carteiras">
-              <Wallet className="size-4" />
-              Carteiras
-            </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item
-            className={ITEM_CLASS}
-            onSelect={() => {
-              logout.mutate()
-            }}
-          >
-            <LogOut className="size-4" />
-            Sair
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+          <LogOut className={ICON_CLASS} />
+          Sair
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

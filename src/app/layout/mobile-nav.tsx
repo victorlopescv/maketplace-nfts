@@ -54,7 +54,10 @@ export function MobileNav() {
                     to="/conta/perfil"
                     aria-label="Minha conta"
                     aria-current={inAccount ? 'page' : undefined}
-                    className={cn(ITEM_CLASS, inAccount ? 'font-bold text-orange' : 'text-muted-foreground')}
+                    className={cn(
+                      ITEM_CLASS,
+                      inAccount ? 'font-bold text-orange' : 'text-muted-foreground',
+                    )}
                   >
                     <Icon className="size-6" />
                     {label}

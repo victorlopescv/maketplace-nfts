@@ -1,5 +1,6 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 
+import { Label } from '@/components/ui/label'
 import type { Buyer } from '@/contracts'
 import { TextField } from '@/shared/components/text-field'
 
@@ -44,9 +45,9 @@ export function BuyerFields({ register, errors }: BuyerFieldsProps) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="checkout-nota" className="font-medium">
+        <Label htmlFor="checkout-nota" className="gap-0">
           Observação do colecionador (opcional)
-        </label>
+        </Label>
         <textarea
           id="checkout-nota"
           rows={4}
