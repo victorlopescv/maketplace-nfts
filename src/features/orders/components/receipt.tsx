@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
+import { ThankYouIcon } from '@/components/icons/thank-you-icon'
 import type { Order } from '@/contracts'
 import { NftImage } from '@/shared/components/nft-image'
 import { formatEthDisplay } from '@/shared/lib/eth'
@@ -14,7 +15,7 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="lg:px-4 lg:first:pl-0">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-bold">{value}</dd>
     </div>
@@ -30,15 +31,16 @@ export function Receipt({ order }: { order: Order }) {
   return (
     <article
       aria-labelledby="recibo-titulo"
-      className="mx-auto w-full max-w-2xl rounded-3xl bg-card"
+      className="mx-auto w-full max-w-2xl overflow-hidden rounded-3xl bg-card"
     >
-      <header className="border-b border-orange-detail p-6 text-center">
+      <header className="flex flex-col items-center gap-4 border-b border-orange-detail p-6 text-center">
+        <ThankYouIcon className="size-16 text-orange-detail" />
         <h1 id="recibo-titulo" className="text-lg font-bold text-beige">
           Seus NFTs agora estão na sua carteira
         </h1>
       </header>
 
-      <dl className="grid grid-cols-2 gap-4 border-b border-orange-detail p-6 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 border-b border-orange-detail p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-orange-detail">
         <Fact label="ID da transação" value={order.txHash ? shortHash(order.txHash) : '—'} />
         <Fact label="Data" value={dateFormat.format(new Date(order.createdAt))} />
         <Fact label="Total" value={`${formatEthDisplay(order.total)} ETH`} />
@@ -49,7 +51,14 @@ export function Receipt({ order }: { order: Order }) {
         <h2 id="detalhes-titulo" className="font-bold">
           Detalhes da transação
         </h2>
-        <ul className="mt-3 divide-y divide-border">
+        <div
+          aria-hidden="true"
+          className="mt-3 flex justify-between border-b border-border pb-2 font-bold"
+        >
+          <span>NFTs</span>
+          <span>Subtotal</span>
+        </div>
+        <ul className="divide-y divide-border">
           {order.lines.map((line) => (
             <li
               key={`${line.nftId}-${line.editionId}`}
@@ -105,6 +114,7 @@ export function Receipt({ order }: { order: Order }) {
           </Button>
         </div>
       </section>
+      <div aria-hidden="true" className="h-2 bg-orange-detail" />
     </article>
   )
 }
