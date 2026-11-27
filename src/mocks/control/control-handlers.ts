@@ -9,7 +9,12 @@ import { runtime } from '../db/runtime'
 import { param, parseBody } from '../http/guard'
 import { CONTROL, route } from '../http/route'
 import { SCENARIOS, listScenarios } from '../scenarios'
-import { dropConnections, emitDuplicateOfLast, emitStaleNftEvent } from '../realtime/socket-handler'
+import {
+  connectionsView,
+  dropConnections,
+  emitDuplicateOfLast,
+  emitStaleNftEvent,
+} from '../realtime/socket-handler'
 import { expireAllSessions } from '../services/auth-service'
 import { patchNft } from '../services/admin-service'
 import { resolveOrder } from '../services/order-service'
@@ -31,6 +36,7 @@ function stateView() {
   return {
     scenario: { id: scenario.id, label: scenario.label, description: scenario.description },
     scenarios: listScenarios().map(({ id, label, description }) => ({ id, label, description })),
+    realtime: connectionsView(),
   }
 }
 

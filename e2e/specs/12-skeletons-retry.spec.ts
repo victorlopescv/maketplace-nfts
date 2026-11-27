@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../fixtures/test'
-import { seedGuestCart } from '../fixtures/helpers'
+import { seedGuestCart, waitForSettled } from '../fixtures/helpers'
 
 // §9.12 e §8: skeletons com shimmer durante carregamento lento, feedback de falha e recuperação.
 const CLS_BUDGET = 0.1 // orçamento do Core Web Vitals (CLS < 0.1)
@@ -54,7 +54,7 @@ test.describe('§9.12 skeletons durante carregamento lento', () => {
     expect(Math.abs((after?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(1)
     expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(2)
 
-    await page.waitForTimeout(500)
+    await waitForSettled(page)
     expect(await readCls()).toBeLessThan(CLS_BUDGET)
   })
 

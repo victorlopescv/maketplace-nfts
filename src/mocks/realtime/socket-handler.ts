@@ -75,6 +75,11 @@ export const socketHandler = socketLink.addEventListener('connection', (connecti
   })
 })
 
+/** Controle de teste: conexões abertas e o dono de cada uma (`null` = visitante). */
+export function connectionsView(): { total: number; userIds: (string | null)[] } {
+  return { total: clients.size, userIds: [...clients].map((client) => client.userId) }
+}
+
 /** Controle de teste: derruba todas as conexões (o cliente reconecta sozinho). */
 export function dropConnections(): number {
   const count = clients.size

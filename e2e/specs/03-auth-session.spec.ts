@@ -36,14 +36,19 @@ test.describe('§9.3 login em modal (cobre a tela no mobile)', () => {
     await page.goto('/')
     // desktop: botão do header; mobile: "Conta" da barra inferior
     const trigger = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' }).getByRole('button', { name: 'Conta' })
+      ? page
+          .getByRole('navigation', { name: 'Navegação móvel' })
+          .getByRole('button', { name: 'Conta' })
       : page.getByRole('banner').getByRole('button', { name: 'Entrar' })
     await trigger.click()
 
     const dialog = page.getByRole('dialog', { name: 'Entrar' })
     await expect(dialog).toBeVisible()
     await expect(page).toHaveURL(/\/$/) // não navegou: o modal fica sobre a página
-    await expect(dialog.getByRole('tab', { name: 'Entrar' })).toHaveAttribute('aria-selected', 'true')
+    await expect(dialog.getByRole('tab', { name: 'Entrar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     // mobile: cobre a tela inteira; desktop: cartão centralizado
     const box = await dialog.boundingBox()
@@ -162,6 +167,21 @@ test.describe('§9.3 conta e sessão', () => {
     await form.getByRole('button', { name: 'Entrar', exact: true }).click()
     await expect(page).toHaveURL(/\/$/) // voltou de onde parou
     await expectSignedIn(page, isMobile)
+  })
+
+  test('sessão expira pelo tempo (token de 2 h): o relógio avança e a próxima chamada pede o login', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.clock.install() // o servidor simulado e o app passam a usar o mesmo relógio controlado
+    await signIn(page, ANA)
+    await expectSignedIn(page, isMobile)
+    await expect(firstCardHeart(page)).toBeVisible()
+
+    await page.clock.fastForward('02:01:00') // 2 h e 1 min depois: o token venceu
+    await firstCardHeart(page).click()
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Sua sessão expirou' })).toBeVisible()
   })
 
   test('logout e troca de usuário não vazam dados privados', async ({ page, isMobile }) => {

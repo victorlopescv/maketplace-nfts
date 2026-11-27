@@ -1,16 +1,9 @@
-import type { Page } from '@playwright/test'
-
 import { expect, test } from '../fixtures/test'
-import { confirmButton, connectWallet, openCheckout } from '../fixtures/helpers'
+import { confirmButton, connectWallet, openCheckout, waitForSocket } from '../fixtures/helpers'
 
 // §9.9: alteração de preço/disponibilidade via Socket.IO durante o checkout.
 // O evento sai do mock server (`/__mock/nfts/:id`) e chega pelo socket.io-client: a UI nunca é tocada direto.
 const PRICE_TOAST = 'Preço de Emerald Ape #042 mudou para 1.25 ETH.'
-
-/** Dá tempo de o socket conectar depois do carregamento (o app não expõe sinal de "conectado"). */
-async function waitForSocket(page: Page): Promise<void> {
-  await page.waitForTimeout(1000)
-}
 
 test.describe('§9.9 tempo real no carrinho e no checkout', () => {
   test('preço muda com o carrinho aberto: resumo atualiza e o usuário é avisado', async ({
@@ -21,7 +14,7 @@ test.describe('§9.9 tempo real no carrinho e no checkout', () => {
     await openCheckout(page, mock, isMobile)
     await page.goto('/carrinho')
     await expect(page.getByText('2.396 ETH')).toBeVisible()
-    await waitForSocket(page)
+    await waitForSocket(mock, { signedIn: true })
 
     await mock.call('PATCH', '/__mock/nfts/emerald-ape-042', { body: { price: '1.25' } })
 
@@ -41,7 +34,7 @@ test.describe('§9.9 tempo real no carrinho e no checkout', () => {
     await openCheckout(page, mock, isMobile)
     await connectWallet(page)
     await expect(confirmButton(page)).toBeEnabled()
-    await waitForSocket(page)
+    await waitForSocket(mock, { signedIn: true })
 
     await mock.call('PATCH', '/__mock/nfts/emerald-ape-042', { body: { price: '1.25' } })
 
@@ -70,7 +63,7 @@ test.describe('§9.9 tempo real no carrinho e no checkout', () => {
   }) => {
     await openCheckout(page, mock, isMobile)
     await connectWallet(page)
-    await waitForSocket(page)
+    await waitForSocket(mock, { signedIn: true })
 
     await mock.call('PATCH', '/__mock/nfts/emerald-ape-042', {
       body: { available: { 'ed-1-10': 0 } },

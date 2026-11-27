@@ -1,27 +1,14 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../fixtures/test'
-import { openCheckout, seedGuestCart, EMERALD } from '../fixtures/helpers'
+import { openCheckout, seedGuestCart, waitForSettled, EMERALD } from '../fixtures/helpers'
 
 // Regressão visual (enunciado §9): início, detalhe, carrinho e pagamento, em desktop e mobile.
 // Dados estáveis: cenário padrão determinístico (PRNG e relógio fixos) e a mesma imagem de placeholder.
 // Baselines em `e2e/__screenshots__/<projeto>/`; gere-as na imagem do Playwright (`pnpm test:visual:update`).
 
-/** Espera fontes e imagens: só então a página está estável para a captura. */
-async function settle(page: Page): Promise<void> {
-  await page.evaluate(() => document.fonts.ready)
-  await expect
-    .poll(() =>
-      page.locator('img').evaluateAll((nodes) =>
-        nodes.every((node) => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0),
-      ),
-    )
-    .toBe(true)
-  await expect(page.locator('.skeleton')).toHaveCount(0)
-}
-
 async function capture(page: Page, name: string): Promise<void> {
-  await settle(page)
+  await waitForSettled(page)
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
 }
 

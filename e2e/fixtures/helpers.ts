@@ -8,7 +8,10 @@ export const GUEST_ID = 'guest-e2e-0001'
 
 /** Formulário de login: no desktop está no modal; no mobile, na página `/entrar`. */
 export function loginForm(page: Page): Locator {
-  return page.locator('form').filter({ has: page.getByLabel(/^Senha/) }).filter({ hasNot: page.getByLabel('Confirmar senha') })
+  return page
+    .locator('form')
+    .filter({ has: page.getByLabel(/^Senha/) })
+    .filter({ hasNot: page.getByLabel('Confirmar senha') })
 }
 
 /** Formulário de cadastro (modal no desktop, página `/cadastro` no mobile). */
@@ -26,7 +29,12 @@ export async function signIn(page: Page, email: string, password = PASSWORD): Pr
 }
 
 /** Entra e espera a sessão ficar pronta (a navegação de volta e o menu da conta). */
-export async function signInAndWait(page: Page, email: string, isMobile: boolean, password = PASSWORD): Promise<void> {
+export async function signInAndWait(
+  page: Page,
+  email: string,
+  isMobile: boolean,
+  password = PASSWORD,
+): Promise<void> {
   await signIn(page, email, password)
   await page.waitForURL((url) => !url.pathname.startsWith('/entrar'))
   await expectSignedIn(page, isMobile)
@@ -36,7 +44,9 @@ export async function signInAndWait(page: Page, email: string, isMobile: boolean
 export async function expectSignedIn(page: Page, isMobile: boolean, name?: string): Promise<void> {
   if (isMobile) {
     await expect(
-      page.getByRole('navigation', { name: 'Navegação móvel' }).getByRole('link', { name: 'Minha conta' }),
+      page
+        .getByRole('navigation', { name: 'Navegação móvel' })
+        .getByRole('link', { name: 'Minha conta' }),
     ).toBeVisible({ timeout: 20_000 })
   } else {
     await expect(
@@ -48,8 +58,14 @@ export async function expectSignedIn(page: Page, isMobile: boolean, name?: strin
 /** Sair: desktop pelo menu da conta; mobile pela página da conta ("Sair" no menu da conta). */
 export async function signOut(page: Page, isMobile: boolean): Promise<void> {
   if (isMobile) {
-    await page.getByRole('navigation', { name: 'Navegação móvel' }).getByRole('link', { name: 'Minha conta' }).click()
-    await page.getByRole('navigation', { name: 'Minha conta' }).getByRole('button', { name: 'Sair' }).click()
+    await page
+      .getByRole('navigation', { name: 'Navegação móvel' })
+      .getByRole('link', { name: 'Minha conta' })
+      .click()
+    await page
+      .getByRole('navigation', { name: 'Minha conta' })
+      .getByRole('button', { name: 'Sair' })
+      .click()
   } else {
     await page.getByRole('button', { name: /^Conta de / }).click()
     await page.getByRole('menuitem', { name: 'Sair' }).click()
@@ -129,7 +145,10 @@ export function solidPng(size = 8, rgb: [number, number, number] = [210, 138, 76
   header.writeUInt32BE(size, 4)
   header[8] = 8 // 8 bits por canal
   header[9] = 2 // RGB
-  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: size }, () => rgb).flat())])
+  const row = Buffer.concat([
+    Buffer.from([0]),
+    Buffer.from(Array.from({ length: size }, () => rgb).flat()),
+  ])
   const raw = Buffer.concat(Array.from({ length: size }, () => row))
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -137,4 +156,38 @@ export function solidPng(size = 8, rgb: [number, number, number] = [210, 138, 76
     pngChunk('IDAT', deflateSync(raw)),
     pngChunk('IEND', Buffer.alloc(0)),
   ])
+}
+
+const RealtimeStateSchema = z.object({
+  realtime: z.object({ total: z.number(), userIds: z.array(z.string().nullable()) }),
+})
+
+/**
+ * Espera o socket do app conectar (e, com `signedIn`, autenticar). O app não expõe esse estado:
+ * a fonte é o servidor simulado, que conta as conexões em `GET /__mock/state`.
+ */
+export async function waitForSocket(mock: MockApi, { signedIn = false } = {}): Promise<void> {
+  await expect
+    .poll(async () => {
+      const { realtime } = RealtimeStateSchema.parse((await mock.get('/__mock/state')).body)
+      return realtime.total > 0 && (!signedIn || realtime.userIds.every((id) => id !== null))
+    })
+    .toBe(true)
+}
+
+/** Espera a tela assentar: fontes, imagens carregadas e nenhum skeleton (sem dormir). */
+export async function waitForSettled(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready)
+  await expect
+    .poll(() =>
+      page
+        .locator('img')
+        .evaluateAll((nodes) =>
+          nodes.every(
+            (node) => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0,
+          ),
+        ),
+    )
+    .toBe(true)
+  await expect(page.locator('.skeleton')).toHaveCount(0)
 }

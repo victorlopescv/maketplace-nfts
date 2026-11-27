@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../fixtures/test'
-import { loginForm, openCheckout, signInAndWait } from '../fixtures/helpers'
+import { loginForm, openCheckout, signInAndWait, waitForSettled } from '../fixtures/helpers'
 
 // §9.11 e §8: navegação por teclado, foco em diálogos, formulários com erros associados e a11y.
 const MAX_TABS = 60
@@ -236,7 +236,7 @@ test.describe('§8 acessibilidade (axe) e responsividade', () => {
     test(`axe sem violações graves em ${path}`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole('main')).toBeVisible()
-      await page.waitForTimeout(500) // imagens e listas assentam
+      await waitForSettled(page)
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
       expect(seriousOf(results.violations)).toEqual([])
     })
@@ -245,7 +245,9 @@ test.describe('§8 acessibilidade (axe) e responsividade', () => {
   test('axe: modal de login', async ({ page, isMobile }) => {
     await page.goto('/')
     const trigger = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' }).getByRole('button', { name: 'Conta' })
+      ? page
+          .getByRole('navigation', { name: 'Navegação móvel' })
+          .getByRole('button', { name: 'Conta' })
       : page.getByRole('banner').getByRole('button', { name: 'Entrar' })
     await trigger.click()
     await expect(page.getByRole('dialog', { name: 'Entrar' })).toBeVisible()
@@ -253,12 +255,16 @@ test.describe('§8 acessibilidade (axe) e responsividade', () => {
     expect(seriousOf(results.violations)).toEqual([])
   })
 
-  test('axe: telas autenticadas (perfil, carteiras e pagamento)', async ({ page, mock, isMobile }) => {
+  test('axe: telas autenticadas (perfil, carteiras e pagamento)', async ({
+    page,
+    mock,
+    isMobile,
+  }) => {
     await openCheckout(page, mock, isMobile)
     for (const path of ['/conta/perfil', '/conta/carteiras', '/pagamento']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await page.waitForTimeout(500)
+      await waitForSettled(page)
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
       expect(seriousOf(results.violations), path).toEqual([])
     }
@@ -272,7 +278,7 @@ test.describe('§8 acessibilidade (axe) e responsividade', () => {
         await page.goto(path)
         // `#conteudo` (e não role=main): com o modal aberto o Radix tira o resto da árvore de a11y
         await expect(page.locator('#conteudo')).toBeAttached()
-        await page.waitForTimeout(400)
+        await waitForSettled(page)
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         )

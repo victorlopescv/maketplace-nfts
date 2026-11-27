@@ -157,7 +157,9 @@ test.describe('§9.8 carteiras', () => {
 })
 
 test.describe('§9.8 navegação da conta', () => {
-  test('menu da conta leva ao perfil e às carteiras; rota privada sem login pede o login', async ({ page }) => {
+  test('menu da conta leva ao perfil e às carteiras; rota privada sem login pede o login', async ({
+    page,
+  }) => {
     await page.goto('/conta/perfil')
     await expect(page.getByRole('dialog', { name: 'Entrar' })).toBeVisible() // guarda `_auth`
 

@@ -113,20 +113,22 @@ test.describe('§9.7 timeout após criar o pedido', () => {
     mock,
     isMobile,
   }) => {
-    test.setTimeout(90_000)
     const posts = countOrderPosts(page)
+    // Relógio controlado: o tempo segue normal, mas os timers (timeout do Axios, espera do servidor
+    // simulado e backoff) avançam sob comando, sem esperar os ~25 s reais.
+    await page.clock.install()
     await openCheckout(page, mock, isMobile)
     await connectWallet(page)
     await confirmButton(page).click()
     await expect(confirmButton(page)).toBeDisabled() // enquanto espera, não dá para clicar de novo
 
     // 1º envio: o servidor cria e demora 15 s; o cliente desiste em 10 s e reenvia com a mesma chave
-    await expect(page).toHaveURL(/\/pedido\/ord-/, { timeout: 40_000 })
+    await expect(async () => {
+      await page.clock.fastForward('00:05')
+      await expect(page).toHaveURL(/\/pedido\/ord-/, { timeout: 500 })
+    }).toPass()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Seus NFTs agora estão na sua carteira',
-      {
-        timeout: 20_000,
-      },
     )
     expect(posts()).toBe(2) // um envio perdido + o reenvio
 

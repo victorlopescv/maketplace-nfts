@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { NftPageSchema } from '../../src/contracts'
 import { expect, test } from '../fixtures/test'
+import { waitForSocket } from '../fixtures/helpers'
 
 // §9.2: acesso direto ao detalhe, NFT inexistente, edição indisponível e limite de quantidade.
 const EMERALD = '/nft/emerald-ape-042'
@@ -115,13 +116,19 @@ test.describe('§9.2 detalhe do NFT', () => {
     for (let click = 0; click < 2; click += 1) {
       await page.getByRole('button', { name: 'Aumentar quantidade' }).click()
     }
-    await expect(page.getByRole('group', { name: 'Quantidade' }).getByRole('status')).toHaveText('3')
-    await page.waitForTimeout(1000) // dá tempo de o socket conectar
+    await expect(page.getByRole('group', { name: 'Quantidade' }).getByRole('status')).toHaveText(
+      '3',
+    )
+    await waitForSocket(mock)
 
     // a edição fica com 1 unidade no servidor: o evento (socket) ajusta limite e quantidade
-    await mock.call('PATCH', '/__mock/nfts/emerald-ape-042', { body: { available: { 'ed-1-10': 1 } } })
+    await mock.call('PATCH', '/__mock/nfts/emerald-ape-042', {
+      body: { available: { 'ed-1-10': 1 } },
+    })
     await expect(page.getByText(/Disponíveis: 1 /)).toBeVisible()
-    await expect(page.getByRole('group', { name: 'Quantidade' }).getByRole('status')).toHaveText('1')
+    await expect(page.getByRole('group', { name: 'Quantidade' }).getByRole('status')).toHaveText(
+      '1',
+    )
     await expect(page.getByRole('button', { name: 'Aumentar quantidade' })).toBeDisabled()
 
     await page.getByRole('button', { name: 'Comprar' }).click()
