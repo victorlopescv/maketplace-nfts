@@ -10,10 +10,10 @@ test.describe('§9.1 catálogo: estado na URL', () => {
     catalog = new CatalogPage(page, isMobile)
   })
 
-  test('abre com 12 NFTs, contador e hero com título', async ({ page }) => {
+  test('abre com 9 NFTs, contador e hero com título', async ({ page }) => {
     await catalog.goto()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/futuro da arte digital/i)
-    await expect(catalog.cards).toHaveCount(12)
+    await expect(catalog.cards).toHaveCount(9)
     await expect(catalog.status).toHaveText('36 NFTs encontrados')
     // URL limpa: os padrões não aparecem
     expect(new URL(page.url()).search).toBe('')
@@ -109,10 +109,10 @@ test.describe('§9.1 catálogo: estado na URL', () => {
     await expect(catalog.region.getByText('Nenhum NFT encontrado')).toBeVisible()
     // o botão existe no estado vazio e na lateral (desktop); qualquer um limpa
     await catalog.region.getByRole('button', { name: 'Limpar filtros' }).first().click()
-    await expect(catalog.cards).toHaveCount(12)
+    await expect(catalog.cards).toHaveCount(9)
 
     await catalog.goto('?sort=foo&page=abc&view=x')
-    await expect(catalog.cards).toHaveCount(12)
+    await expect(catalog.cards).toHaveCount(9)
     expect(new URL(page.url()).search).toBe('')
   })
 

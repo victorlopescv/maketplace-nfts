@@ -14,8 +14,9 @@ export class CatalogPage {
     return this.page.getByRole('region', { name: 'Catálogo de NFTs' })
   }
 
+  /** Cards da grade do catálogo (itens de lista); o "NFT em destaque" fica fora da lista. */
   get cards(): Locator {
-    return this.region.getByRole('article')
+    return this.region.getByRole('listitem').getByRole('article')
   }
 
   get status(): Locator {

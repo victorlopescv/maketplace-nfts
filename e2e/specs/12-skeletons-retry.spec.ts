@@ -42,7 +42,10 @@ test.describe('§9.12 skeletons durante carregamento lento', () => {
     const skeleton = page.locator('#catalogo ul.grid[aria-hidden="true"] > li').first()
     await expect(skeleton).toBeVisible() // aparece enquanto a rede está lenta
     await expect(
-      page.getByRole('region', { name: 'Catálogo de NFTs' }).getByRole('article'),
+      page
+        .getByRole('region', { name: 'Catálogo de NFTs' })
+        .getByRole('listitem')
+        .getByRole('article'),
     ).toHaveCount(0)
     const before = await skeleton.boundingBox()
 
@@ -82,12 +85,14 @@ test.describe('§9.12 skeletons durante carregamento lento', () => {
   test('movimento reduzido: o shimmer para; sem preferência, ele anima', async ({ page }) => {
     const animationOfSkeleton = (): Promise<string> =>
       page.evaluate(() => {
-        const element = document.querySelector('.skeleton')
+        const element = Array.from(document.querySelectorAll('.skeleton')).find((node) =>
+          node.checkVisibility(),
+        )
         return element ? getComputedStyle(element, '::after').animationName : 'sem-skeleton'
       })
 
     await page.goto('/')
-    await expect(page.locator('.skeleton').first()).toBeVisible()
+    await expect(page.locator('.skeleton:visible').first()).toBeVisible()
     expect(await animationOfSkeleton()).toBe('shimmer')
 
     await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -14,20 +14,20 @@ export function HomeHero() {
   return (
     <section aria-labelledby="hero-titulo">
       <PageContainer className="py-6 lg:py-14">
-        <div className="flex items-center gap-4 rounded-3xl bg-linear-to-br from-brown-warm to-brown p-5 lg:gap-12 lg:rounded-none lg:bg-none lg:p-0">
+        <div className="flex items-center gap-4 rounded-3xl bg-linear-to-br from-brown-warm to-brown p-5 lg:gap-14 lg:rounded-none lg:bg-none lg:p-0">
           <div className="flex-1">
             <p className="text-xs lg:text-sm">Bem-vindo à Kurio</p>
             <h1
               id="hero-titulo"
-              className="mt-2 text-xl leading-tight font-bold uppercase lg:text-5xl"
+              className="mt-2 text-xl leading-tight lg:leading-[70px] font-bold uppercase lg:text-[43px]"
             >
-              Seja dono do futuro da arte digital
+              Seja dono do futuro <br/> da arte digital
             </h1>
-            <p className="mt-3 text-beige lg:mt-6 lg:max-w-lg">
+            <p className="mt-3 text-beige lg:mt-6 lg:max-w-lg leading-6">
               Descubra NFTs selecionados de criadores emergentes e consagrados. Colecione arte
               digital rara, apoie artistas e tenha uma parte da cultura da internet.
             </p>
-            <Button asChild className="mt-5 uppercase lg:mt-8">
+            <Button asChild className="mt-5 uppercase lg:mt-8 flex max-w-[140px] font-bold text-base">
               <Link to="/" hash="catalogo">
                 Explorar
               </Link>
@@ -37,7 +37,7 @@ export function HomeHero() {
             slug={HERO_IMAGE.slug}
             alt={HERO_IMAGE.alt}
             priority
-            className="w-32 shrink-0 rounded-2xl lg:w-[27.5rem] lg:rounded-3xl"
+            className="w-32 shrink-0 rounded-2xl lg:w-[450px] lg:rounded-3xl"
           />
         </div>
       </PageContainer>

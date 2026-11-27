@@ -7,11 +7,21 @@ import { NftCard } from './nft-card'
 const GRID_CLASS =
   'grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 lg:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] lg:gap-5'
 
+/** Catálogo: no desktop são sempre 3 colunas (layout); no mobile a grade continua fluida. */
+const THREE_COLUMNS_CLASS =
+  'grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 lg:grid-cols-3 lg:gap-5'
+
 const ABOVE_THE_FOLD = 2
 
-export function NftGrid({ items, className }: { items: readonly Nft[]; className?: string }) {
+type NftGridProps = {
+  items: readonly Nft[]
+  /** `three`: 3 colunas no desktop. Padrão `fluid`: as colunas se ajustam à largura. */
+  columns?: 'fluid' | 'three'
+}
+
+export function NftGrid({ items, columns = 'fluid' }: NftGridProps) {
   return (
-    <ul className={`${GRID_CLASS} ${className ?? ''}`}>
+    <ul className={columns === 'three' ? THREE_COLUMNS_CLASS : GRID_CLASS}>
       {items.map((nft, index) => (
         <li key={nft.id}>
           <NftCard nft={nft} priority={index < ABOVE_THE_FOLD} />
@@ -22,7 +32,7 @@ export function NftGrid({ items, className }: { items: readonly Nft[]; className
 }
 
 /** Mesmas dimensões do card real (imagem quadrada + 2 linhas): sem deslocamento de layout. */
-function NftCardSkeleton() {
+export function NftCardSkeleton() {
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-card p-3">
       <Skeleton className="aspect-square w-full rounded-xl" />
@@ -36,9 +46,12 @@ function NftCardSkeleton() {
 
 const SKELETON_IDS = Array.from({ length: 12 }, (_, position) => `skeleton-${position.toString()}`)
 
-export function NftGridSkeleton({ count = 12 }: { count?: number }) {
+export function NftGridSkeleton({
+  count = 12,
+  columns = 'fluid',
+}: { count?: number } & Pick<NftGridProps, 'columns'>) {
   return (
-    <ul aria-hidden="true" className={GRID_CLASS}>
+    <ul aria-hidden="true" className={columns === 'three' ? THREE_COLUMNS_CLASS : GRID_CLASS}>
       {SKELETON_IDS.slice(0, count).map((id) => (
         <li key={id}>
           <NftCardSkeleton />

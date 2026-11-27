@@ -1,7 +1,7 @@
 import type { NftSort, NftView } from '@/contracts'
 
-export const CATALOG_PAGE_SIZE = 12
-export const FEATURED_COUNT = 3
+export const CATALOG_PAGE_SIZE = 9
+export const FEATURED_COUNT = 1
 
 export const VIEW_LABELS: Record<NftView, string> = {
   all: 'Todos os NFTs',

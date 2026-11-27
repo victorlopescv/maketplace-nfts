@@ -13,10 +13,16 @@ import { CatalogPagination } from './components/catalog-pagination'
 import { CatalogToolbar } from './components/catalog-toolbar'
 import { FeaturedNfts } from './components/featured-nfts'
 import { HomeHero } from './components/home-hero'
+import { JournalSection } from './components/journal-section'
 import { NftGrid, NftGridSkeleton } from './components/nft-grid'
+import { PromoBanners } from './components/promo-banners'
+import { CATALOG_PAGE_SIZE } from './constants'
 import { useCatalogSearch } from './hooks/use-catalog-search'
 
-/** Início: hero, destaques e catálogo (busca, filtros, abas, ordenação e paginação na URL). */
+/**
+ * Início: hero, catálogo (busca, filtros, abas, ordenação e paginação na URL) com o destaque sob
+ * os filtros, e as chamadas e o diário abaixo do catálogo.
+ */
 export function CatalogPage() {
   const { search, update } = useCatalogSearch()
   const query = useQuery(nftListQuery(search))
@@ -35,19 +41,20 @@ export function CatalogPage() {
   return (
     <>
       <HomeHero />
-      <PageContainer className="flex flex-col gap-10 pb-10">
-        <FeaturedNfts />
-
+      <PageContainer className="flex flex-col gap-16 pb-16 lg:gap-24 lg:pb-24">
         <section id="catalogo" aria-labelledby="catalogo-titulo" className="scroll-mt-20">
           <h2 id="catalogo-titulo" className="sr-only">
             Catálogo de NFTs
           </h2>
-          <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-            <aside aria-label="Filtros do catálogo" className="hidden lg:block">
+          <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+            <aside
+              aria-label="Filtros do catálogo"
+              className="hidden lg:col-start-1 lg:row-start-1 lg:block"
+            >
               {filters}
             </aside>
 
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <CatalogToolbar
                 search={search}
                 update={update}
@@ -65,7 +72,9 @@ export function CatalogPage() {
               />
 
               <div aria-busy={query.isFetching}>
-                {query.status === 'pending' ? <NftGridSkeleton /> : null}
+                {query.status === 'pending' ? (
+                  <NftGridSkeleton count={CATALOG_PAGE_SIZE} columns="three" />
+                ) : null}
                 {query.status === 'error' ? (
                   <ErrorState
                     error={query.error}
@@ -99,15 +108,23 @@ export function CatalogPage() {
                       }
                     />
                   ) : (
-                    <NftGrid items={data.items} />
+                    <NftGrid items={data.items} columns="three" />
                   )
                 ) : null}
               </div>
 
               {data ? <CatalogPagination page={data.page} totalPages={data.totalPages} /> : null}
             </div>
+
+            {/* Mobile: depois da lista. Desktop: coluna dos filtros, logo abaixo deles. */}
+            <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
+              <FeaturedNfts />
+            </div>
           </div>
         </section>
+
+        <PromoBanners />
+        <JournalSection />
       </PageContainer>
     </>
   )

@@ -1,14 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { ErrorState } from '@/shared/components/error-state'
-
 import { featuredQuery } from '../api'
-import { FEATURED_COUNT } from '../constants'
-import { NftGrid, NftGridSkeleton } from './nft-grid'
+import { NftCard } from './nft-card'
+import { NftCardSkeleton } from './nft-grid'
 
-/** "NFT em destaque": os NFTs marcados como `featured` pela API (4 estados: loading, erro, vazio, dados). */
+/**
+ * "NFT em destaque": um único NFT marcado como `featured` pela API, abaixo dos filtros.
+ * É um bloco secundário: enquanto carrega mostra o skeleton; se a API falhar ou não houver
+ * destaque, some por inteiro (o catálogo ao lado já mostra o erro, com "Tentar de novo").
+ */
 export function FeaturedNfts() {
   const query = useQuery(featuredQuery())
+  const featured = query.status === 'success' ? query.data.items[0] : undefined
+  if (query.status === 'error' || (query.status === 'success' && !featured)) return null
 
   return (
     <section aria-labelledby="destaques-titulo" className="flex flex-col gap-4">
@@ -18,18 +22,15 @@ export function FeaturedNfts() {
         </h2>
         <p className="text-muted-foreground">Oferta limitada</p>
       </div>
-      {query.status === 'pending' ? <NftGridSkeleton count={FEATURED_COUNT} /> : null}
-      {query.status === 'error' ? (
-        <ErrorState
-          error={query.error}
-          onRetry={() => {
-            void query.refetch()
-          }}
-        />
-      ) : null}
-      {query.status === 'success' && query.data.items.length > 0 ? (
-        <NftGrid items={query.data.items} />
-      ) : null}
+      <div className="w-full max-w-64 lg:max-w-none">
+        {featured ? (
+          <NftCard nft={featured} />
+        ) : (
+          <div aria-hidden="true">
+            <NftCardSkeleton />
+          </div>
+        )}
+      </div>
     </section>
   )
 }
