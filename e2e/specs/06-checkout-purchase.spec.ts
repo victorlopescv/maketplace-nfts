@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures/test'
-import { confirmButton, connectWallet, openCheckout } from '../fixtures/helpers'
+import { confirmButton, connectWallet, openCheckout, expectCartBadge } from '../fixtures/helpers'
 
 // §9.6: compra completa, do catálogo ao recibo confirmado.
 test.describe('§9.6 compra completa', () => {
@@ -61,10 +61,7 @@ test.describe('§9.6 compra completa', () => {
     await expect(explorer).toHaveAttribute('rel', /noopener/)
 
     // só o comprado sai do carrinho (aqui, tudo) e o estoque baixa
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho vazio' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho vazio')
     await page.goto('/nft/emerald-ape-042')
     await page
       .locator('label')

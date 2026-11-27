@@ -2,7 +2,13 @@ import type { Page } from '@playwright/test'
 
 import { OrderSchema, ProblemSchema, QuoteSchema, WalletListSchema } from '../../src/contracts'
 import { expect, test } from '../fixtures/test'
-import { confirmButton, connectWallet, currentToken, openCheckout } from '../fixtures/helpers'
+import {
+  confirmButton,
+  connectWallet,
+  currentToken,
+  openCheckout,
+  expectCartBadge,
+} from '../fixtures/helpers'
 
 // §9.7: falha de pagamento, clique repetido e timeout com recuperação do MESMO pedido.
 function countOrderPosts(page: Page): () => number {
@@ -32,10 +38,7 @@ test.describe('§9.7 pagamento recusado', () => {
 
     await page.getByRole('link', { name: 'Voltar ao carrinho' }).click()
     await expect(page.getByText('Emerald Ape #042').first()).toBeVisible()
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho, 2 itens' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho, 2 itens')
   })
 })
 

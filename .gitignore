@@ -35,3 +35,4 @@ compose.yaml
 *.log
 .DS_Store
 .lighthouseci/
+.qualidade/

@@ -46,7 +46,7 @@ export function CartSummary({ cart }: { cart: Cart }) {
   return (
     <aside
       aria-labelledby="resumo-titulo"
-      className="flex h-fit flex-col gap-4 rounded-2xl bg-card p-5"
+      className="flex h-fit flex-col lg:gap-4 rounded-2xl bg-card p-5 gap-0 max-lg:fixed max-lg:-bottom-[1px] max-lg:z-50 max-lg:px-6 max-lg:pt-2 max-lg:pb-0 max-lg:bg-[#241612] max-lg:left-0 rounded-t-3xl max-lg:w-full"
     >
       <h2 id="resumo-titulo" className="text-lg font-bold">
         Resumo da carteira

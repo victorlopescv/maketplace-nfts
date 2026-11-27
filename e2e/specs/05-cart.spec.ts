@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../fixtures/test'
-import { loginForm, seedGuestCart } from '../fixtures/helpers'
+import { loginForm, seedGuestCart, expectCartBadge } from '../fixtures/helpers'
 
 // §9.5: carrinho, quantidades, remoção, cupom e persistência após refresh/login.
 const EMERALD_1_10 = { nftId: 'emerald-ape-042', editionId: 'ed-1-10', quantity: 2 }
@@ -43,14 +43,11 @@ test.describe('§9.5 carrinho', () => {
       '3',
     )
     await expect(summary(page)).toContainText('3.57 ETH') // 3 × 1.19
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho, 3 itens' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho, 3 itens')
 
     await page.getByRole('button', { name: 'Remover Emerald Ape #042 do carrinho' }).click()
     await expect(page.getByText('Seu carrinho está vazio')).toBeVisible()
-    await expect(scope.getByRole('link', { name: 'Carrinho vazio' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho vazio')
     await expect(page.getByRole('link', { name: 'Explorar NFTs' })).toBeVisible()
   })
 
@@ -115,10 +112,7 @@ test.describe('§9.5 carrinho', () => {
     await page.goto('/carrinho')
     await expect(page.getByText('Emerald Ape #042').first()).toBeVisible()
     await expect(summary(page)).toContainText('2.396 ETH')
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho, 2 itens' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho, 2 itens')
   })
 
   test('item esgotado bloqueia a finalização e pede para remover', async ({ page, mock }) => {

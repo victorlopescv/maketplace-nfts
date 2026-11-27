@@ -40,9 +40,33 @@ export async function signInAndWait(
   await expectSignedIn(page, isMobile)
 }
 
-/** Logado: desktop mostra o menu da conta; mobile mostra "Minha conta" na barra inferior. */
+/** Mobile: o header some e a barra inferior só existe na home; o caminho de volta é o botão "Voltar". */
+export async function goHome(page: Page, isMobile: boolean): Promise<void> {
+  if (!isMobile) {
+    await page.getByRole('link', { name: 'Kurio, página inicial' }).click()
+    return
+  }
+  for (let step = 0; step < 8; step += 1) {
+    const before = page.url()
+    if (new URL(before).pathname === '/') return
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await expect.poll(() => page.url()).not.toBe(before)
+  }
+}
+
+/** Selo do carrinho: no header (desktop) ou na barra inferior da home (mobile; fora da home não há selo). */
+export async function expectCartBadge(page: Page, isMobile: boolean, name: string): Promise<void> {
+  if (isMobile && new URL(page.url()).pathname !== '/') return
+  const scope = isMobile
+    ? page.getByRole('navigation', { name: 'Navegação móvel' })
+    : page.getByRole('banner')
+  await expect(scope.getByRole('link', { name })).toBeVisible()
+}
+
+/** Logado: desktop mostra o menu da conta; mobile mostra "Minha conta" na barra inferior (só na home). */
 export async function expectSignedIn(page: Page, isMobile: boolean, name?: string): Promise<void> {
   if (isMobile) {
+    if (new URL(page.url()).pathname !== '/') return // fora da home não há UI de conta no mobile
     await expect(
       page
         .getByRole('navigation', { name: 'Navegação móvel' })
@@ -58,6 +82,7 @@ export async function expectSignedIn(page: Page, isMobile: boolean, name?: strin
 /** Sair: desktop pelo menu da conta; mobile pela página da conta ("Sair" no menu da conta). */
 export async function signOut(page: Page, isMobile: boolean): Promise<void> {
   if (isMobile) {
+    await goHome(page, true)
     await page
       .getByRole('navigation', { name: 'Navegação móvel' })
       .getByRole('link', { name: 'Minha conta' })

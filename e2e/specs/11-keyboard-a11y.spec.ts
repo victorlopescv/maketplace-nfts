@@ -103,9 +103,7 @@ test.describe('§9.11 teclado e foco', () => {
   }) => {
     test.skip(!isMobile, 'o drawer de filtros é do mobile')
     await page.goto('/')
-    const trigger = page
-      .getByRole('region', { name: 'Catálogo de NFTs' })
-      .getByRole('button', { name: 'Filtros' })
+    const trigger = page.getByRole('button', { name: 'Filtros' })
     await trigger.click()
     const dialog = page.getByRole('dialog', { name: 'Filtros' })
     await expect(dialog).toBeVisible()

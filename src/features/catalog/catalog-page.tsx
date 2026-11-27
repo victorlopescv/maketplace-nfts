@@ -10,6 +10,7 @@ import { nftListQuery } from './api'
 import { hasActiveFilters } from './catalog-search'
 import { CatalogFilters } from './components/catalog-filters'
 import { CatalogPagination } from './components/catalog-pagination'
+import { CatalogSearchBar } from './components/catalog-search-bar'
 import { CatalogToolbar } from './components/catalog-toolbar'
 import { FeaturedNfts } from './components/featured-nfts'
 import { HomeHero } from './components/home-hero'
@@ -40,6 +41,7 @@ export function CatalogPage() {
 
   return (
     <>
+      <CatalogSearchBar search={search} update={update} mobileFilters={filters} />
       <HomeHero />
       <PageContainer className="flex flex-col gap-16 pb-16 lg:gap-24 lg:pb-24">
         <section id="catalogo" aria-labelledby="catalogo-titulo" className="scroll-mt-20">
@@ -55,12 +57,7 @@ export function CatalogPage() {
             </aside>
 
             <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <CatalogToolbar
-                search={search}
-                update={update}
-                statusText={statusText}
-                mobileFilters={filters}
-              />
+              <CatalogToolbar search={search} update={update} statusText={statusText} />
 
               {/* Atualização em segundo plano (§4): barra fina; o conteúdo anterior continua visível. */}
               <div

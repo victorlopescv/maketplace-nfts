@@ -1,15 +1,17 @@
 import AxeBuilder from '@axe-core/playwright'
 
+import { expectCartBadge } from '../fixtures/helpers'
 import { expect, test } from '../fixtures/test'
 
 // Template compartilhado (header, footer, <main>, <title>): vale para TODAS as páginas.
 test.describe('template: semântica, SEO e navegação', () => {
-  test('landmarks, idioma, title e meta description', async ({ page, mock }) => {
+  test('landmarks, idioma, title e meta description', async ({ page, mock, isMobile }) => {
     await mock.start('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
     await expect(page).toHaveTitle('Kurio: mercado de NFTs')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /NFTs/)
-    await expect(page.getByRole('banner')).toBeVisible()
+    // mobile: o header some (busca e voltar assumem o topo); o banner é do desktop
+    if (!isMobile) await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.getByRole('main')).toBeVisible()
     await expect(page.getByRole('contentinfo')).toBeVisible()
     // um único title e uma única description (o HeadContent não duplica)
@@ -84,10 +86,7 @@ test.describe('template: semântica, SEO e navegação', () => {
       localStorage.setItem('kurio:guest-cart', 'guest-layout-0001')
     })
     await mock.reload()
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho, 2 itens' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho, 2 itens')
   })
 
   test('newsletter valida e é honesta sobre ser simulação', async ({ page, mock }) => {

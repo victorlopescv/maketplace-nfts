@@ -70,7 +70,7 @@ function NavItem({ entry, pathname }: { entry: NavEntry; pathname: string }) {
 
 /**
  * Cabeçalho do site (landmark `banner`). Vive na rota raiz: toda página o herda.
- * Desktop: logo, navegação, busca, carrinho e login. Mobile: logo e busca (o resto vai no `MobileNav`).
+ * Desktop: logo, navegação, busca, carrinho e login. Mobile: oculto (busca no catálogo, `MobileNav` na home, voltar nas internas).
  */
 export function SiteHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -80,7 +80,7 @@ export function SiteHeader() {
   const requestLogin = useAuthPrompt()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 hidden border-b border-border bg-background/95 backdrop-blur lg:block">
       <div className={cn(CONTAINER_CLASS, 'flex h-16 items-center justify-between gap-6')}>
         <Link
           to="/"

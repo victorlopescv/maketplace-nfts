@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { NftPageSchema } from '../../src/contracts'
 import { expect, test } from '../fixtures/test'
-import { waitForSocket } from '../fixtures/helpers'
+import { waitForSocket, expectCartBadge } from '../fixtures/helpers'
 
 // §9.2: acesso direto ao detalhe, NFT inexistente, edição indisponível e limite de quantidade.
 const EMERALD = '/nft/emerald-ape-042'
@@ -42,7 +42,7 @@ test.describe('§9.2 detalhe do NFT', () => {
     await expect(page.getByRole('img', { name: /imagem 2 de 4/ })).toBeVisible()
   })
 
-  test('NFT inexistente e rota inexistente mostram 404 do app', async ({ page }) => {
+  test('NFT inexistente e rota inexistente mostram 404 do app', async ({ page, isMobile }) => {
     await page.goto('/nft/nao-existe')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('NFT não encontrado')
     await page.getByRole('link', { name: 'Voltar ao início' }).click()
@@ -51,7 +51,7 @@ test.describe('§9.2 detalhe do NFT', () => {
     await page.goto('/rota-inexistente')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada')
     // o template continua: header e footer
-    await expect(page.getByRole('banner')).toBeVisible()
+    if (!isMobile) await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.getByRole('contentinfo')).toBeVisible()
   })
 
@@ -101,10 +101,7 @@ test.describe('§9.2 detalhe do NFT', () => {
     await page.getByRole('button', { name: 'Comprar' }).click()
 
     await expect(page).toHaveURL(/\/carrinho$/)
-    const scope = isMobile
-      ? page.getByRole('navigation', { name: 'Navegação móvel' })
-      : page.getByRole('banner')
-    await expect(scope.getByRole('link', { name: 'Carrinho, 2 itens' })).toBeVisible()
+    await expectCartBadge(page, isMobile, 'Carrinho, 2 itens')
   })
 
   test('disponibilidade muda enquanto o usuário decide: a tela se ajusta em tempo real e a compra segue', async ({

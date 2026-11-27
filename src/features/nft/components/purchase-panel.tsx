@@ -69,7 +69,7 @@ export function PurchasePanel({ nft }: { nft: Nft }) {
           : `Disponíveis: ${(edition?.available ?? 0).toString()} · limite de ${max.toString()} por compra`}
       </p>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 max-lg:fixed max-lg:-bottom-[1px] max-lg:z-50 max-lg:p-6 max-lg:bg-[#241612] max-lg:left-0 rounded-t-3xl max-lg:w-full">
         <QuantityStepper
           value={quantity}
           max={max}

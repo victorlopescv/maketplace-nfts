@@ -43,15 +43,27 @@ export class CatalogPage {
     await expect(this.status).toHaveText(/\d+ NFTs? encontrados?/)
   }
 
+  /** A barra de busca fica fora da região do catálogo (fixa no topo da página). */
+  get searchBar(): Locator {
+    return this.page.getByRole('search')
+  }
+
+  /** Desktop: o campo só aparece depois do clique na lupa do header; no mobile já está visível. */
+  async openSearch(): Promise<void> {
+    if (!this.isMobile) await this.page.getByRole('link', { name: 'Buscar NFTs' }).click()
+    await expect(this.searchBar.getByRole('searchbox')).toBeVisible()
+  }
+
   async search(term: string): Promise<void> {
-    await this.region.getByRole('searchbox').fill(term)
-    await this.region.getByRole('button', { name: 'Buscar' }).click()
+    await this.openSearch()
+    await this.searchBar.getByRole('searchbox').fill(term)
+    await this.searchBar.getByRole('button', { name: 'Buscar' }).click()
   }
 
   /** Filtros: no desktop ficam na lateral; no mobile, dentro do Sheet "Filtros". */
   async openFilters(): Promise<Locator> {
     if (this.isMobile) {
-      await this.region.getByRole('button', { name: 'Filtros' }).click()
+      await this.page.getByRole('button', { name: 'Filtros' }).click()
       return this.page.getByRole('dialog', { name: 'Filtros' })
     }
     return this.page.getByRole('complementary', { name: 'Filtros do catálogo' })

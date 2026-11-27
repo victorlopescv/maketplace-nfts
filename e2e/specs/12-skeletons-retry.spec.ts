@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../fixtures/test'
-import { seedGuestCart, waitForSettled } from '../fixtures/helpers'
+import { goHome, seedGuestCart, waitForSettled } from '../fixtures/helpers'
 
 // §9.12 e §8: skeletons com shimmer durante carregamento lento, feedback de falha e recuperação.
 const CLS_BUDGET = 0.1 // orçamento do Core Web Vitals (CLS < 0.1)
-const LOGO = 'Kurio, página inicial'
 
 /** Mede o CLS da página: observa `layout-shift` desde o início do carregamento. */
 async function trackLayoutShift(page: Page): Promise<() => Promise<number>> {
@@ -111,14 +110,14 @@ test.describe('§9.12 falha e nova tentativa', () => {
     await mock.call('POST', '/__mock/failures', {
       body: { method: 'GET', match: '/api/nfts', status: 503, times: 100 },
     })
-    await page.getByRole('link', { name: LOGO }).click() // navegação do app (sem recarregar: a falha injetada fica)
+    await goHome(page, isMobile) // navegação do app (sem recarregar: a falha injetada fica)
 
     const catalog = page.getByRole('region', { name: 'Catálogo de NFTs' })
     await expect(catalog.getByRole('alert')).toContainText('Serviço indisponível', {
       timeout: 20_000,
     })
     // desktop: os filtros ficam na lateral; mobile: dentro do drawer
-    if (isMobile) await catalog.getByRole('button', { name: 'Filtros' }).click()
+    if (isMobile) await page.getByRole('button', { name: 'Filtros' }).click()
     const filters = isMobile
       ? page.getByRole('dialog', { name: 'Filtros' })
       : page.getByRole('complementary', { name: 'Filtros do catálogo' })

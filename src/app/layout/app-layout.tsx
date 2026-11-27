@@ -1,9 +1,11 @@
-import { HeadContent, Outlet } from '@tanstack/react-router'
+import { HeadContent, Outlet, useRouterState } from '@tanstack/react-router'
 
+import { cn } from '@/lib/utils'
 import { Toaster } from '@/components/ui/sonner'
 import { RealtimeSync } from '@/shared/realtime/realtime-sync'
 import { AuthDialogHost } from '@/features/auth'
 
+import { MobileBackBar } from './mobile-back-bar'
 import { MobileNav } from './mobile-nav'
 import { MocksNotice } from './mocks-notice'
 import { SessionSync } from './session-sync'
@@ -15,6 +17,7 @@ import { SiteHeader } from './site-header'
  * A página só entrega o conteúdo (`<Outlet />`) e o seu `head` (title, description).
  */
 export function AppLayout() {
+  const isHome = useRouterState({ select: (state) => state.location.pathname === '/' })
   return (
     <>
       <HeadContent />
@@ -27,7 +30,12 @@ export function AppLayout() {
       <div className="flex min-h-dvh flex-col">
         <MocksNotice />
         <SiteHeader />
-        <main id="conteudo" tabIndex={-1} className="flex-1 pb-24 outline-none lg:pb-0">
+        <MobileBackBar />
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className={cn('flex-1 outline-none', isHome && 'pb-24 lg:pb-0')}
+        >
           <Outlet />
         </main>
         <SiteFooter />

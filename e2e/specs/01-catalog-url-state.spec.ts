@@ -12,7 +12,7 @@ test.describe('§9.1 catálogo: estado na URL', () => {
 
   test('abre com 9 NFTs, contador e hero com título', async ({ page }) => {
     await catalog.goto()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/futuro da arte digital/i)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/futuro\s+da arte digital/i)
     await expect(catalog.cards).toHaveCount(9)
     await expect(catalog.status).toHaveText('36 NFTs encontrados')
     // URL limpa: os padrões não aparecem
@@ -27,6 +27,24 @@ test.describe('§9.1 catálogo: estado na URL', () => {
     await expect
       .poll(async () => (await catalog.names()).every((name) => name.includes('Emerald')))
       .toBe(true)
+  })
+
+  test('desktop: X fecha a busca, limpa o termo e a lupa abre de novo', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a busca do mobile fica sempre visível, sem botão de fechar')
+    await catalog.goto()
+    await catalog.search('Emerald')
+    await expect(page).toHaveURL(/[?&]q=Emerald/)
+
+    await catalog.searchBar.getByRole('button', { name: 'Fechar busca' }).click()
+    await expect(catalog.searchBar).toBeHidden()
+    expect(new URL(page.url()).search).toBe('')
+    await expect(catalog.status).toHaveText('36 NFTs encontrados')
+
+    await catalog.openSearch()
+    await expect(catalog.searchBar.getByRole('searchbox')).toHaveValue('')
   })
 
   test('filtros combinam, reiniciam a paginação e sobrevivem ao refresh', async ({

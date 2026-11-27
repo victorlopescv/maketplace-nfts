@@ -1,17 +1,5 @@
-import { Link, useRouterState } from '@tanstack/react-router'
-import { Search, SlidersHorizontal } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
 import { NFT_VIEWS, NftSortSchema } from '@/contracts'
 import { cn } from '@/lib/utils'
 
@@ -23,67 +11,12 @@ type CatalogToolbarProps = {
   update: (patch: CatalogPatch) => void
   /** Texto do contador ("36 NFTs"), anunciado a leitores de tela. */
   statusText: string
-  /** Filtros dentro do Sheet (só no mobile). */
-  mobileFilters: ReactNode
 }
 
-/** Busca (`#busca`), abas, ordenação e, no mobile, o botão que abre os filtros. */
-export function CatalogToolbar({ search, update, statusText, mobileFilters }: CatalogToolbarProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const hash = useRouterState({ select: (state) => state.location.hash })
-
-  // O ícone de busca do header leva a `/#busca`: além de rolar, põe o foco no campo.
-  useEffect(() => {
-    if (hash === 'busca') inputRef.current?.focus()
-  }, [hash])
-
+/** Abas, ordenação e contador. A busca fica em `CatalogSearchBar`. */
+export function CatalogToolbar({ search, update, statusText }: CatalogToolbarProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-2">
-        <form
-          role="search"
-          id="busca"
-          className="flex flex-1 scroll-mt-20 gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const term = inputRef.current?.value.trim() ?? ''
-            update({ q: term === '' ? undefined : term })
-          }}
-        >
-          <Label htmlFor="busca-campo" className="sr-only">
-            Buscar NFTs por nome, token ou coleção
-          </Label>
-          <Input
-            ref={inputRef}
-            id="busca-campo"
-            key={search.q ?? ''}
-            type="search"
-            name="q"
-            defaultValue={search.q ?? ''}
-            placeholder="Explorar coleções"
-            maxLength={80}
-            autoComplete="off"
-            className="h-11 flex-1"
-          />
-          <Button type="submit" size="icon" aria-label="Buscar">
-            <Search />
-          </Button>
-        </form>
-
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="lg:hidden" aria-label="Filtros">
-              <SlidersHorizontal />
-            </Button>
-          </SheetTrigger>
-          <SheetContent>
-            <SheetTitle>Filtros</SheetTitle>
-            <SheetDescription>Refine o catálogo por coleção, preço e rede.</SheetDescription>
-            {mobileFilters}
-          </SheetContent>
-        </Sheet>
-      </div>
-
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <nav aria-label="Visualização do catálogo">
           <ul className="flex gap-5">

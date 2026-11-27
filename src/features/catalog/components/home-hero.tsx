@@ -19,15 +19,18 @@ export function HomeHero() {
             <p className="text-xs lg:text-sm">Bem-vindo à Kurio</p>
             <h1
               id="hero-titulo"
-              className="mt-2 text-xl leading-tight lg:leading-[70px] font-bold uppercase lg:text-[43px]"
+              className="mt-2 text-xl leading-tight font-bold uppercase lg:text-[43px] lg:leading-[70px]"
             >
-              Seja dono do futuro <br/> da arte digital
+              Seja dono do futuro <br /> da arte digital
             </h1>
-            <p className="mt-3 text-beige lg:mt-6 lg:max-w-lg leading-6">
+            <p className="mt-3 leading-6 text-beige lg:mt-6 lg:max-w-lg">
               Descubra NFTs selecionados de criadores emergentes e consagrados. Colecione arte
               digital rara, apoie artistas e tenha uma parte da cultura da internet.
             </p>
-            <Button asChild className="mt-5 uppercase lg:mt-8 flex max-w-[140px] font-bold text-base">
+            <Button
+              asChild
+              className="mt-5 flex max-w-[140px] text-base font-bold uppercase lg:mt-8"
+            >
               <Link to="/" hash="catalogo">
                 Explorar
               </Link>
