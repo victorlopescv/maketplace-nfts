@@ -178,6 +178,11 @@ O layout é a imagem `frontend-mkt-nfes.png`; não havia arquivo Figma. Desvios 
 - **Busca (`#busca`):** no mobile fica sempre visível. No desktop fica escondida até o clique na lupa do header
   e continua aberta depois; o botão **X** (só desktop) fecha a barra, limpa o termo `q` e remove `#busca`
   da URL (sem isso a barra reabriria sozinha).
+- **Pagamento com conta nova:** como no layout, a tela traz os campos de carteira (rede, endereço, tipo,
+  código de indicação, ENS). Quem ainda não tem carteira preenche e salva ali mesmo (cria a principal) e
+  segue para conectar e confirmar. Quem já tem usa o seletor de carteiras cadastradas.
+- **Confirmação:** envelope "THANK YOU", linha de dados com divisores, cabeçalho "NFTs / Subtotal" e faixa
+  laranja no fim, como no frame. Mantém subtotal e desconto (o enunciado pede itens, taxas e total).
 - **Home:** além do catálogo, traz destaque, banners de promoção e "Diário da Cunhagem" (artigos fictícios,
   sem página própria: aparecem como "em breve"). A aba de avaliações e o compartilhar do detalhe seguem fora do escopo.
 - **Faixa de preços do catálogo:** 0,39 a 12,38 ETH (dados fictícios), não 0,82 a 12,38.
