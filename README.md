@@ -5,7 +5,7 @@ cupom; pagamento com carteira; confirmação do pedido; perfil e carteiras; temp
 Não há backend: uma **API simulada roda no navegador** (MSW para REST e WebSocket), com banco em
 `localStorage`, cenários determinísticos e uma API de controle para reproduzir falhas.
 
-- **Aplicação publicada:** _(URL do deploy)_
+- **Aplicação publicada:** https://maketplace-nfts.vercel.app/
 - **Decisões e contratos:** [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 - **Resultados do Lighthouse:** [`lighthouse/RESULTADOS.md`](./lighthouse/RESULTADOS.md)
 
