@@ -1,0 +1,10 @@
+node_modules
+dist
+playwright-report
+test-results
+pnpm-lock.yaml
+public/mockServiceWorker.js
+src/routeTree.gen.ts
+e2e/**/*-snapshots
+lighthouse/reports
+docs

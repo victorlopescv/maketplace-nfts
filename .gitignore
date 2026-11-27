@@ -1,0 +1,37 @@
+# Segredos
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+app/etc/env.php
+
+# Dependências e build
+vendor/
+node_modules/
+dist/
+playwright-report/
+test-results/
+public/build/
+generated/
+var/
+
+# Harness (decisão do Victor, 2026-11-27: não vão ao repositório público)
+CLAUDE.md
+.claude/
+docs/
+
+# Ambiente de dev local (conveniência; o README usa pnpm direto)
+Dockerfile.dev
+compose.yaml
+.pnpm-store/
+
+# Ambiente local e editor
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/.cc-writes
+*.log
+.DS_Store
+.lighthouseci/
