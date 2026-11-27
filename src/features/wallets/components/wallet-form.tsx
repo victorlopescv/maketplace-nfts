@@ -113,6 +113,7 @@ export function WalletForm({ role, wallet, primary, onSaved }: WalletFormProps) 
         <label className="flex items-center gap-3">
           <input
             type="checkbox"
+            name="igual-principal"
             className="size-5 accent-orange"
             onChange={(event) => {
               form.reset(event.target.checked ? valuesOf(primary) : undefined)

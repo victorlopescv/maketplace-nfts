@@ -170,8 +170,16 @@ O layout é a imagem `frontend-mkt-nfes.png`; não havia arquivo Figma. Desvios 
 
 - **Rodapé:** sem o ícone do LinkedIn (a biblioteca de marcas usada não o inclui); "Criadores", "Aprenda" e
   vários links de rodapé e conta aparecem como "(em breve)", pois fora do escopo do enunciado.
-- **Barra inferior mobile:** sem o botão central de leitura (scan), que não tem função no enunciado.
-- **Faixas de blog/promoção e aba de avaliações/compartilhar:** fora do escopo.
+- **Mobile sem header:** o header (landmark `banner`) é só do desktop (`lg`). No mobile, a busca fica fixa no topo
+  da home, as telas internas têm o botão "Voltar" (`mobile-back-bar`) e a navegação fica na barra inferior,
+  que aparece só na home (`mobile-nav`), como no frame.
+- **Barra inferior mobile:** só com ícones (o texto vira `aria-label`). O botão central laranja e "Favoritos"
+  existem no layout, mas ficam desabilitados ("em breve"): não têm função no enunciado e não simulam sucesso.
+- **Busca (`#busca`):** no mobile fica sempre visível. No desktop fica escondida até o clique na lupa do header
+  e continua aberta depois; o botão **X** (só desktop) fecha a barra, limpa o termo `q` e remove `#busca`
+  da URL (sem isso a barra reabriria sozinha).
+- **Home:** além do catálogo, traz destaque, banners de promoção e "Diário da Cunhagem" (artigos fictícios,
+  sem página própria: aparecem como "em breve"). A aba de avaliações e o compartilhar do detalhe seguem fora do escopo.
 - **Faixa de preços do catálogo:** 0,39 a 12,38 ETH (dados fictícios), não 0,82 a 12,38.
 - **Imagens:** 4 imagens (WebP 250×250) reaproveitadas entre os 9 NFTs do catálogo; a descrição (`alt`) é por NFT. A galeria do detalhe mostra as 4, com a do próprio NFT primeiro. Fonte: Roboto Mono, empacotada localmente.
 - **Login em modal** nos dois displays, em vez de página no mobile.

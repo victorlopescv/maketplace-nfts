@@ -47,6 +47,7 @@ export function PaymentPanel({ model }: { model: CheckoutModel }) {
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
+            name="revisei-valores"
             checked={model.acknowledged}
             onChange={(event) => {
               model.acknowledge(event.target.checked)

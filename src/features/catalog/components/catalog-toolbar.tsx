@@ -45,6 +45,7 @@ export function CatalogToolbar({ search, update, statusText }: CatalogToolbarPro
         <label className="flex items-center gap-2">
           <span className="text-muted-foreground">Ordenar por</span>
           <select
+            name="ordenar"
             value={search.sort}
             onChange={(event) => {
               const sort = NftSortSchema.safeParse(event.target.value)

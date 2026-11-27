@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -37,7 +38,14 @@ export function WalletPicker({
   if (wallets.length === 0) {
     return (
       <p className="text-muted-foreground">
-        Você ainda não tem uma carteira cadastrada. Cadastre uma em Minha conta (em breve).
+        Você ainda não tem uma carteira cadastrada.{' '}
+        <Link
+          to="/conta/carteiras"
+          className="font-bold text-orange underline underline-offset-4 hover:no-underline"
+        >
+          Cadastre uma carteira
+        </Link>{' '}
+        em Minha conta.
       </p>
     )
   }
@@ -118,6 +126,7 @@ export function WalletPicker({
       <label className="flex flex-col gap-1.5">
         <span className="font-medium">Rede</span>
         <select
+          name="rede"
           value={network}
           onChange={(event) => {
             const next = Network.safeParse(event.target.value)

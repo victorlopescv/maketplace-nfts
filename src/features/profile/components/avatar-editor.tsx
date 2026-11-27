@@ -64,6 +64,7 @@ export function AvatarEditor({ profile }: { profile: Profile }) {
         <input
           ref={inputRef}
           type="file"
+          name="avatar"
           accept="image/png,image/jpeg,image/webp"
           aria-label="Escolher imagem do avatar"
           className="sr-only"

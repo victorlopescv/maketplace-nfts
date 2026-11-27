@@ -27,6 +27,9 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
 }
 
 type OptionProps = {
+  /** `name`/`value` do checkbox: identificam o campo (DevTools > Issues) sem mudar o nome acessível. */
+  name: string
+  value: string
   label: string
   count: number
   checked: boolean
@@ -34,12 +37,14 @@ type OptionProps = {
 }
 
 /** Opção de filtro: checkbox nativo (teclado e leitor de tela de graça), alvo de toque ≥ 44 px. */
-function Option({ label, count, checked, onChange }: OptionProps) {
+function Option({ name, value, label, count, checked, onChange }: OptionProps) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
       <span className="flex items-center gap-3">
         <input
           type="checkbox"
+          name={name}
+          value={value}
           checked={checked}
           onChange={(event) => {
             onChange(event.target.checked)
@@ -86,6 +91,8 @@ export function CatalogFilters({ data, failed = false, search, update }: Catalog
         {data.facets.collections.map((facet) => (
           <Option
             key={facet.id}
+            name="colecao"
+            value={facet.id}
             label={facet.name}
             count={facet.count}
             checked={search.collection?.includes(facet.id) ?? false}
@@ -111,6 +118,8 @@ export function CatalogFilters({ data, failed = false, search, update }: Catalog
         {data.facets.networks.map((facet) => (
           <Option
             key={facet.id}
+            name="rede"
+            value={facet.id}
             label={NETWORK_LABELS[facet.id]}
             count={facet.count}
             checked={search.network?.includes(facet.id) ?? false}
