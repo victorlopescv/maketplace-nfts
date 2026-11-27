@@ -38,14 +38,15 @@ export function WalletPicker({
   if (wallets.length === 0) {
     return (
       <p className="text-muted-foreground">
-        Você ainda não tem uma carteira cadastrada.{' '}
+        Você ainda não tem uma carteira cadastrada. Preencha e salve o formulário “Carteira do
+        colecionador” para continuar (ou use{' '}
         <Link
           to="/conta/carteiras"
           className="font-bold text-orange underline underline-offset-4 hover:no-underline"
         >
-          Cadastre uma carteira
-        </Link>{' '}
-        em Minha conta.
+          Minha conta
+        </Link>
+        ).
       </p>
     )
   }

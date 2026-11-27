@@ -1,5 +1,13 @@
 import { expect, test } from '../fixtures/test'
-import { confirmButton, connectWallet, openCheckout, expectCartBadge } from '../fixtures/helpers'
+import {
+  confirmButton,
+  connectWallet,
+  currentToken,
+  expectCartBadge,
+  expectSignedIn,
+  openCheckout,
+  registerForm,
+} from '../fixtures/helpers'
 
 // §9.6: compra completa, do catálogo ao recibo confirmado.
 test.describe('§9.6 compra completa', () => {
@@ -104,5 +112,66 @@ test.describe('§9.6 compra completa', () => {
     await openCheckout(page, mock, isMobile)
     await page.goto('/pedido/ord-999')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pedido não encontrado')
+  })
+})
+
+// Conta nova não tem carteira: o pagamento traz os campos da carteira (como no layout) e fecha a compra.
+test.describe('§9.6 conta nova no pagamento', () => {
+  test('cadastra a carteira na própria tela, conecta, confirma e chega ao recibo', async ({
+    page,
+    mock,
+    isMobile,
+  }) => {
+    test.setTimeout(60_000)
+    await page.goto('/cadastro')
+    const register = registerForm(page)
+    await register.getByLabel('Nome de usuário').fill('novata')
+    await register.getByLabel(/^E-mail/).fill('novata@kurio.test')
+    await register.getByLabel(/^Senha/).fill('Segredo123')
+    await register.getByLabel('Confirmar senha').fill('Segredo123')
+    await register.getByRole('button', { name: 'Criar conta', exact: true }).click()
+    await expectSignedIn(page, isMobile, 'novata')
+
+    const token = await currentToken(page)
+    const added = await mock.post('/api/cart/items', {
+      token,
+      body: { nftId: 'emerald-ape-042', editionId: 'ed-1-10', quantity: 1 },
+    })
+    expect(added.status).toBe(201)
+    await page.goto('/pagamento')
+
+    // sem carteira: confirmar está bloqueado e o formulário da carteira aparece
+    await expect(confirmButton(page)).toBeDisabled()
+    const buyer = page.locator('#checkout-form')
+    await buyer.getByLabel(/^Nome de exibição/).fill('Nova Colecionadora')
+    await buyer.getByLabel(/^Nome de usuário/).fill('novata')
+    await buyer.getByLabel(/^E-mail/).fill('novata@kurio.test')
+    await buyer.getByLabel(/^Nome do perfil/).fill('Novata Colecionadora')
+
+    const wallet = page.getByRole('form', { name: 'Carteira principal' })
+    await wallet.getByLabel(/^Nome de exibição/).fill('Nova Colecionadora')
+    await wallet.getByLabel(/^Apelido da carteira/).fill('Principal')
+    await wallet.getByLabel(/^Rede/).selectOption('ethereum')
+    await wallet.getByLabel(/^Nome do perfil/).fill('Novata Colecionadora')
+    await wallet
+      .getByLabel(/^Endereço da carteira/)
+      .fill('0x71C7656EC7ab88b098defB751B7401B5f6d8976F')
+    await wallet.getByLabel(/^Tipo de carteira/).selectOption('metamask')
+    await wallet.getByLabel(/^Código de indicação/).fill('KURIO-NOVATA')
+    await wallet.getByLabel(/^E-mail/).fill('novata@kurio.test')
+    await wallet.getByLabel(/^Nome ENS/).fill('novata')
+    await wallet.getByRole('button', { name: 'Salvar carteira' }).click()
+
+    // salva: o formulário some, a carteira aparece no seletor e dá para conectar
+    await expect(wallet).toHaveCount(0)
+    await connectWallet(page)
+    await expect(confirmButton(page)).toBeEnabled()
+    await confirmButton(page).click()
+
+    await expect(page).toHaveURL(/\/pedido\/ord-/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Seus NFTs agora estão na sua carteira',
+      { timeout: 15_000 },
+    )
   })
 })

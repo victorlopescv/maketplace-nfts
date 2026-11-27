@@ -1,11 +1,16 @@
 import { Link } from '@tanstack/react-router'
 
+import type { WalletRole } from '@/contracts'
+import { WalletForm } from '@/features/wallets'
 import { PageContainer } from '@/shared/components/page-container'
 
 import { BuyerFields } from './components/buyer-fields'
 import { CheckoutEmpty, CheckoutFailed, CheckoutLoading } from './components/checkout-states'
 import { PaymentPanel } from './components/payment-panel'
 import { useCheckout } from './hooks/use-checkout'
+
+/** Conta nova cadastra a carteira principal na própria tela. */
+const NEW_WALLET_ROLE: WalletRole = 'primary'
 
 /**
  * Pagamento: dados do colecionador, carteira e rede, revisão e envio. Revalida tudo no servidor
@@ -54,17 +59,31 @@ export function CheckoutPage() {
       <h1 className="text-xl font-bold lg:text-2xl">Pagamento com carteira</h1>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
-        <form
-          id="checkout-form"
-          noValidate
-          onChange={model.saveDraft}
-          onSubmit={(event) => {
-            void model.submit(event)
-          }}
-          className="rounded-2xl bg-card p-5"
-        >
-          <BuyerFields register={form.register} errors={form.formState.errors} />
-        </form>
+        <div className="flex flex-col gap-6">
+          <form
+            id="checkout-form"
+            noValidate
+            onChange={model.saveDraft}
+            onSubmit={(event) => {
+              void model.submit(event)
+            }}
+            className="rounded-2xl bg-card p-5"
+          >
+            <BuyerFields register={form.register} errors={form.formState.errors} />
+          </form>
+          {wallets.data.items.length === 0 ? (
+            <section aria-labelledby="carteira-titulo" className="rounded-2xl bg-card p-5">
+              <h2 id="carteira-titulo" className="text-base font-bold">
+                Carteira do colecionador
+              </h2>
+              <p className="mt-1 mb-4 text-muted-foreground">
+                Preencha os dados e salve a carteira. Depois escolha a rede e conecte para confirmar
+                a compra.
+              </p>
+              <WalletForm role={NEW_WALLET_ROLE} />
+            </section>
+          ) : null}
+        </div>
         <PaymentPanel model={model} />
       </div>
     </PageContainer>
