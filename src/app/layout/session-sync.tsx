@@ -3,6 +3,7 @@ import { useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
 import { useAuthPrompt, useCurrentUser } from '@/features/auth'
+import { clearPrivateCache } from '@/shared/api/private-cache'
 import { sessionStore } from '@/shared/session/session-store'
 
 /**
@@ -21,7 +22,7 @@ export function SessionSync() {
   useEffect(
     () =>
       sessionStore.onExpired(() => {
-        queryClient.clear()
+        clearPrivateCache(queryClient)
         const { href, pathname } = router.state.location
         if (pathname === '/entrar' || pathname === '/cadastro') return
         requestLogin({ redirect: href, expired: true })

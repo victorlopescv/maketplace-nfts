@@ -12,10 +12,11 @@ import {
 import { mergeGuestCart } from '@/features/cart'
 import { http } from '@/shared/api/http'
 import { parse } from '@/shared/api/parse'
+import { clearPrivateCache } from '@/shared/api/private-cache'
 import { sessionStore } from '@/shared/session/session-store'
 import { useSession } from '@/shared/session/use-session'
 
-/** Dados privados sempre sob `['me', userId, ...]`: o `clear()` do logout os remove todos. */
+/** Dados privados sempre sob `['me', userId, ...]`: o logout, o login e a expiração os zeram (`clearPrivateCache`). */
 export const authKeys = {
   session: (userId: string) => ['me', userId, 'session'] as const,
 }
@@ -29,19 +30,20 @@ async function authenticate(
 }
 
 /**
- * Fecha a entrada: limpa TODO o cache (nada do visitante ou de outro usuário sobra), guarda a
- * sessão e junta o carrinho do visitante ao do usuário. Falha na junção não derruba o login.
+ * Fecha a entrada: guarda a sessão, zera o cache privado (nada do visitante ou de outro usuário
+ * sobra) e junta o carrinho do visitante ao do usuário. Falha na junção não derruba o login.
  */
 function useFinishSignIn() {
   const queryClient = useQueryClient()
   return async (session: Session): Promise<void> => {
-    queryClient.clear()
     sessionStore.set({
       token: session.token,
       userId: session.user.id,
       expiresAt: session.expiresAt,
     })
+    clearPrivateCache(queryClient)
     await mergeGuestCart().catch(() => undefined)
+    void queryClient.invalidateQueries({ queryKey: ['cart'] }) // já com os itens do visitante
   }
 }
 
@@ -89,7 +91,7 @@ export function useLogout() {
     },
     onSettled: () => {
       sessionStore.clear()
-      queryClient.clear()
+      clearPrivateCache(queryClient)
       void router.navigate({ to: '/' })
     },
   })

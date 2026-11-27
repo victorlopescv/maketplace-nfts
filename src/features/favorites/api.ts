@@ -6,7 +6,7 @@ import { http } from '@/shared/api/http'
 import { parse } from '@/shared/api/parse'
 import { useSession } from '@/shared/session/use-session'
 
-/** Privado: sempre sob `['me', userId, ...]` (o logout e a expiração limpam tudo). */
+/** Privado: sempre sob `['me', userId, ...]` (o logout, o login e a expiração os zeram). */
 export const favoriteKeys = {
   list: (userId: string) => ['me', userId, 'favorites'] as const,
 }
