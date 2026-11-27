@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { LogIn, Search, ShoppingCart } from 'lucide-react'
+import { LogIn, Search } from 'lucide-react'
 
+import { CartIcon } from '@/components/icons/cart-icon'
 import { Button } from '@/components/ui/button'
 import { useAuthPrompt, useCurrentUser } from '@/features/auth'
 import { useCartCount } from '@/features/cart'
@@ -109,7 +110,7 @@ export function SiteHeader() {
             className="relative hidden hover:text-orange lg:inline-flex"
           >
             <Link to="/carrinho" aria-label={cartAriaLabel(cartCount)}>
-              <ShoppingCart className="size-5" />
+              <CartIcon className="size-6" />
               <CartBadge count={cartCount} />
             </Link>
           </Button>

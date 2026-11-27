@@ -25,7 +25,7 @@ export function CartItemRow({ item }: { item: CartItem }) {
 
   return (
     <li className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 rounded-2xl bg-card p-3 lg:grid-cols-[6rem_minmax(0,1fr)_auto_auto_auto] lg:items-center lg:gap-6">
-      <NftImage slug={item.image} alt={item.imageAlt} sizes="96px" className="rounded-xl" />
+      <NftImage slug={item.image} alt={item.imageAlt} className="rounded-xl" />
 
       <div className="min-w-0">
         <h3 className="font-bold">

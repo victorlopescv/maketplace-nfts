@@ -21,7 +21,7 @@ export const NftSchema = z.object({
   collection: CollectionRefSchema,
   network: Network,
   price: EthAmount,
-  /** Slugs de imagem; a URL é montada no cliente (`/images/nfts/<slug>-<400|800>.webp`). */
+  /** Chaves de imagem; a URL é montada no cliente (`/images/nfts/<chave>.webp`). */
   images: z.array(z.string()).min(1),
   imageAlt: z.string(),
   featured: z.boolean(),

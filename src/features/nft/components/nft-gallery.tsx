@@ -21,7 +21,6 @@ export function NftGallery({ images, alt }: NftGalleryProps) {
           key={current}
           slug={current}
           alt={`${alt} (imagem ${(selected + 1).toString()} de ${images.length.toString()})`}
-          sizes="(min-width: 1024px) 540px, 100vw"
           priority
           className="rounded-xl"
         />
@@ -43,7 +42,7 @@ export function NftGallery({ images, alt }: NftGalleryProps) {
                   index === selected ? 'border-orange' : 'hover:border-orange-detail',
                 )}
               >
-                <NftImage slug={slug} alt="" sizes="96px" />
+                <NftImage slug={slug} alt="" />
               </button>
             </li>
           ))}

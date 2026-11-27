@@ -11,14 +11,14 @@ Mediana de 3 execuções por página e perfil (enunciado §10). Build `pnpm buil
 
 | Página | Execuções | Performance (≥90) | Acessibilidade (≥95) | Boas práticas (≥95) | SEO (≥90) | LCP | CLS | TBT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `/` | 3 | 89 ⚠️ | 100 | 100 | 100 | 3.49 s | 0.056 | 129 ms |
-| `/nft/emerald-ape-042` | 3 | 88 ⚠️ | 100 | 100 | 100 | 3.47 s | 0.000 | 198 ms |
+| `/` | 3 | 89 ⚠️ | 100 | 100 | 100 | 3.45 s | 0.056 | 144 ms |
+| `/nft/emerald-ape-042` | 3 | 88 ⚠️ | 100 | 100 | 100 | 3.46 s | 0.000 | 191 ms |
 
 ## Desktop
 
 | Página | Execuções | Performance (≥90) | Acessibilidade (≥95) | Boas práticas (≥95) | SEO (≥90) | LCP | CLS | TBT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `/` | 3 | 100 | 100 | 100 | 100 | 0.75 s | 0.001 | 0 ms |
+| `/` | 3 | 100 | 100 | 100 | 100 | 0.21 s | 0.001 | 0 ms |
 | `/nft/emerald-ape-042` | 3 | 100 | 100 | 100 | 100 | 0.73 s | 0.026 | 0 ms |
 
 ## Justificativa (Performance mobile abaixo de 90)

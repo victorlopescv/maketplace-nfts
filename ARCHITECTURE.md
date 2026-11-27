@@ -140,7 +140,7 @@ Medida com Lighthouse 13 (`pnpm lighthouse`, mediana de 3 execuções, build de 
 padrão, mocks ligados): resultados em [`lighthouse/RESULTADOS.md`](./lighthouse/RESULTADOS.md). O que
 sustenta a nota no mobile (4× CPU, 4G simulado):
 
-- **Imagens:** `srcset`/`sizes` com WebP, dimensões fixas (sem CLS) e `fetchpriority="high"` na imagem do LCP.
+- **Imagens:** WebP de 250×250 (8 a 10 KB cada), dimensões declaradas (sem CLS) e `fetchpriority="high"` na imagem do LCP.
 - **JS no caminho crítico:** o modal de login (react-hook-form + Radix) só é baixado na primeira abertura
   (`AuthDialogHost`); rotas e telas pesadas são divididas por rota; o Socket.IO é um import dinâmico (fora do
   bundle inicial).
@@ -173,6 +173,5 @@ O layout é a imagem `frontend-mkt-nfes.png`; não havia arquivo Figma. Desvios 
 - **Barra inferior mobile:** sem o botão central de leitura (scan), que não tem função no enunciado.
 - **Faixas de blog/promoção e aba de avaliações/compartilhar:** fora do escopo.
 - **Faixa de preços do catálogo:** 0,39 a 12,38 ETH (dados fictícios), não 0,82 a 12,38.
-- **Imagens:** um placeholder único para todos os NFTs (as imagens finais são trocadas depois); a descrição
-  (`alt`) é por NFT. Fonte: Roboto Mono, empacotada localmente.
+- **Imagens:** 4 imagens (WebP 250×250) reaproveitadas entre os 9 NFTs do catálogo; a descrição (`alt`) é por NFT. A galeria do detalhe mostra as 4, com a do próprio NFT primeiro. Fonte: Roboto Mono, empacotada localmente.
 - **Login em modal** nos dois displays, em vez de página no mobile.

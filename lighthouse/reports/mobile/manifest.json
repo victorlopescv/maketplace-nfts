@@ -2,56 +2,8 @@
   {
     "url": "http://localhost:4173/",
     "isRepresentativeRun": false,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_08.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_08.report.json",
-    "summary": {
-      "performance": 0.89,
-      "accessibility": 1,
-      "best-practices": 1,
-      "seo": 1
-    }
-  },
-  {
-    "url": "http://localhost:4173/",
-    "isRepresentativeRun": false,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_20.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_20.report.json",
-    "summary": {
-      "performance": 0.88,
-      "accessibility": 1,
-      "best-practices": 1,
-      "seo": 1
-    }
-  },
-  {
-    "url": "http://localhost:4173/nft/emerald-ape-042",
-    "isRepresentativeRun": false,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_13_43.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_13_43.report.json",
-    "summary": {
-      "performance": 0.89,
-      "accessibility": 1,
-      "best-practices": 1,
-      "seo": 1
-    }
-  },
-  {
-    "url": "http://localhost:4173/nft/emerald-ape-042",
-    "isRepresentativeRun": false,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_13_55.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_13_55.report.json",
-    "summary": {
-      "performance": 0.88,
-      "accessibility": 1,
-      "best-practices": 1,
-      "seo": 1
-    }
-  },
-  {
-    "url": "http://localhost:4173/",
-    "isRepresentativeRun": true,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_32.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_13_32.report.json",
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_14.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_14.report.json",
     "summary": {
       "performance": 0.9,
       "accessibility": 1,
@@ -60,10 +12,58 @@
     }
   },
   {
+    "url": "http://localhost:4173/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_25.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_25.report.json",
+    "summary": {
+      "performance": 0.89,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/nft/emerald-ape-042",
+    "isRepresentativeRun": false,
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_46_00.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_46_00.report.json",
+    "summary": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/nft/emerald-ape-042",
+    "isRepresentativeRun": false,
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_46_11.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_46_11.report.json",
+    "summary": {
+      "performance": 0.89,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/",
+    "isRepresentativeRun": true,
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_37.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost--2026_11_27_16_45_37.report.json",
+    "summary": {
+      "performance": 0.89,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
     "url": "http://localhost:4173/nft/emerald-ape-042",
     "isRepresentativeRun": true,
-    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_14_07.report.html",
-    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_14_07.report.json",
+    "htmlPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_45_48.report.html",
+    "jsonPath": "/app/lighthouse/reports/mobile/localhost-nft_emerald_ape_042-2026_11_27_16_45_48.report.json",
     "summary": {
       "performance": 0.88,
       "accessibility": 1,

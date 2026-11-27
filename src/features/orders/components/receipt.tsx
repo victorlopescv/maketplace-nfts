@@ -55,7 +55,7 @@ export function Receipt({ order }: { order: Order }) {
               key={`${line.nftId}-${line.editionId}`}
               className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
             >
-              <NftImage slug={line.image} alt={line.imageAlt} sizes="64px" className="rounded-lg" />
+              <NftImage slug={line.image} alt={line.imageAlt} className="rounded-lg" />
               <div className="min-w-0">
                 <p className="font-bold">{line.name}</p>
                 <p className="text-muted-foreground">ID do token: #{line.tokenId}</p>

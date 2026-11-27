@@ -17,11 +17,10 @@ export const SORT_LABELS: Record<NftSort, string> = {
   name: 'Nome (A–Z)',
 }
 
-/** Hero estático: a rota o pré-carrega (LCP) e o componente o renderiza com os mesmos `sizes`. */
+/** Hero estático: a rota pré-carrega a imagem (LCP) e o componente a renderiza. */
 export const HERO_IMAGE = {
-  slug: 'emerald-ape',
+  slug: 'sunglasses',
   alt: 'Macaco de óculos escuros e jaqueta verde, arte digital da Kurio',
-  sizes: '(min-width: 1024px) 440px, 8rem',
 } as const
 
 export const NETWORK_LABELS = {

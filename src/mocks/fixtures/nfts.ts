@@ -14,19 +14,23 @@ export const COLLECTIONS = [
   { id: 'utilidade', name: 'Utilidade' },
 ] as const
 
-type BaseArt = { slug: string; name: string; alt: string }
+/** As 4 imagens disponíveis (`public/images/nfts/<chave>.webp`, 250×250), em ordem fixa. */
+const IMAGE_KEYS = ['sunglasses', 'bucket-hat', 'turtleneck', 'headphones'] as const
+type ImageKey = (typeof IMAGE_KEYS)[number]
 
-/** Artes do layout (as imagens ficam em `public/images/nfts/<slug>-<400|800>.webp`). */
+type BaseArt = { image: ImageKey; name: string; alt: string }
+
+/** Artes do layout: cada uma usa uma das 4 imagens, que se repetem entre os NFTs. */
 const ARTS: readonly [BaseArt, ...BaseArt[]] = [
-  { slug: 'emerald-ape', name: 'Emerald Ape', alt: 'Macaco de óculos escuros com jaqueta verde' },
-  { slug: 'sage-nomad', name: 'Sage Nomad', alt: 'Macaco com chapéu bucket verde-sálvia' },
-  { slug: 'neon-vessel', name: 'Neon Vessel', alt: 'Macaco escuro com gola alta verde-neon' },
-  { slug: 'cosmic-bloom', name: 'Cosmic Bloom', alt: 'Macaco com chapéu e moletom roxo' },
-  { slug: 'violet-nomad', name: 'Violet Nomad', alt: 'Macaco de chapéu com moletom violeta' },
-  { slug: 'ivory-baron', name: 'Ivory Baron', alt: 'Macaco escuro com blazer marfim' },
-  { slug: 'golden-beast', name: 'Golden Beast', alt: 'Macaco dourado com fones de ouvido' },
-  { slug: 'golden-frequency', name: 'Golden Frequency', alt: 'Macaco dourado com fones verdes' },
-  { slug: 'golden-signal', name: 'Golden Signal', alt: 'Macaco dourado de casaco claro' },
+  { image: 'sunglasses', name: 'Emerald Ape', alt: 'Macaco de óculos escuros com jaqueta verde' },
+  { image: 'bucket-hat', name: 'Sage Nomad', alt: 'Macaco com chapéu bucket verde-sálvia' },
+  { image: 'turtleneck', name: 'Neon Vessel', alt: 'Gorila escuro com gola alta verde' },
+  { image: 'bucket-hat', name: 'Cosmic Bloom', alt: 'Macaco com chapéu e moletom roxo' },
+  { image: 'bucket-hat', name: 'Violet Nomad', alt: 'Macaco de chapéu com moletom violeta' },
+  { image: 'turtleneck', name: 'Ivory Baron', alt: 'Gorila escuro com blazer marfim' },
+  { image: 'headphones', name: 'Golden Beast', alt: 'Macaco dourado com fones de ouvido' },
+  { image: 'headphones', name: 'Golden Frequency', alt: 'Macaco dourado com fones verdes' },
+  { image: 'headphones', name: 'Golden Signal', alt: 'Macaco dourado de casaco claro' },
 ]
 
 /** Os 9 NFTs do layout (nome, número do token, preço). */
@@ -118,9 +122,8 @@ export function buildNfts(seed: number): Nft[] {
 
     const collection = COLLECTIONS[index % COLLECTIONS.length] ?? COLLECTIONS[0]
     const tokenId = String(token).padStart(4, '0')
-    const gallery = [0, 1, 2, 3].map(
-      (offset) => ARTS[(artIndex + offset) % ARTS.length]?.slug ?? art.slug,
-    )
+    // Galeria: a imagem do próprio NFT primeiro, depois as outras 3 (sempre 4, sem repetir).
+    const gallery = [art.image, ...IMAGE_KEYS.filter((key) => key !== art.image)]
     const attributes = [pick(rng, ATTRIBUTES), pick(rng, ATTRIBUTES), pick(rng, ATTRIBUTES)]
 
     nfts.push({
@@ -134,7 +137,7 @@ export function buildNfts(seed: number): Nft[] {
       collection: { id: collection.id, name: collection.name },
       network: layout ? 'ethereum' : pick(rng, NETWORKS),
       price: centsToEth(priceCents),
-      images: [...new Set(gallery)],
+      images: gallery,
       imageAlt: art.alt,
       featured: FEATURED_IDS.has(id),
       attributes: [...new Set(attributes)],

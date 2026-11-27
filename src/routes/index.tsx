@@ -9,7 +9,7 @@ import {
 } from '@/features/catalog'
 import { pageHead } from '@/shared/lib/seo'
 
-const HERO_BASE = `/images/nfts/${HERO_IMAGE.slug}`
+const HERO_SRC = `/images/nfts/${HERO_IMAGE.slug}.webp`
 
 export const Route = createFileRoute('/')({
   // Busca, filtros, aba, ordenação e página vivem na URL; os padrões saem dela.
@@ -28,9 +28,7 @@ export const Route = createFileRoute('/')({
       {
         rel: 'preload',
         as: 'image',
-        href: `${HERO_BASE}-400.webp`,
-        imageSrcSet: `${HERO_BASE}-400.webp 400w, ${HERO_BASE}-800.webp 800w`,
-        imageSizes: HERO_IMAGE.sizes,
+        href: HERO_SRC,
         fetchPriority: 'high',
       },
     ],

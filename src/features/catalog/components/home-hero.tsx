@@ -36,7 +36,6 @@ export function HomeHero() {
           <NftImage
             slug={HERO_IMAGE.slug}
             alt={HERO_IMAGE.alt}
-            sizes={HERO_IMAGE.sizes}
             priority
             className="w-32 shrink-0 rounded-2xl lg:w-[27.5rem] lg:rounded-3xl"
           />
