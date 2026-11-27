@@ -1,0 +1,167 @@
+# Arquitetura
+
+Como o frontend do Kurio é organizado, por que, e o que ficou de fora. Setup e comandos estão no
+[`README.md`](./README.md).
+
+## 1. Visão geral
+
+SPA em React 19 + Vite. **Não existe backend:** a API é simulada no navegador por MSW (REST e
+WebSocket), com banco em `localStorage`. O cliente conversa com ela como se fosse um servidor real: só
+por HTTP e Socket.IO, nunca por atalhos no cache.
+
+```
+routes ──► features ──► shared ──► contracts (zod)
+                         ▲
+main.tsx ──► mocks ──────┘   (só main.tsx importa src/mocks; o mock só importa contracts e shared/lib/eth)
+```
+
+- **routes:** TanStack Router por arquivo. Só montam telas, validam search params (zod) e guardam rotas
+  privadas (`beforeLoad`).
+- **features:** uma pasta por assunto (catalog, nft, cart, auth, favorites, checkout, orders, profile,
+  wallets, account), com `api.ts` (queries e mutations), hooks e componentes. Uma feature só importa
+  outra pelo `index.ts`.
+- **shared:** cliente HTTP único, Socket.IO, sessão, componentes e utilitários.
+- **contracts:** schemas zod, **fonte única** dos tipos de transporte. Toda resposta, evento, search
+  param e corpo é validado na borda; nada de `any` nem `as` para calar erro (o ESLint falha).
+
+As regras de direção das camadas são impostas pelo ESLint, não por convenção.
+
+## 2. Contratos REST
+
+Erros usam `application/problem+json` com `code` estável (a interface decide pelo `code`, nunca pelo
+texto). Valores em ETH trafegam como **string** e as contas são feitas em BigInt de wei
+(`shared/lib/eth.ts`): nunca `number`.
+
+| Método e rota                                                                                                                      | Uso                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /api/nfts`                                                                                                                    | Catálogo: `q`, `view`, `sort`, `priceMin`, `priceMax`, `featured`, `page`, `pageSize` |
+| `GET /api/nfts/:id`                                                                                                                | Detalhe, edições e estoque                                                            |
+| `POST /api/auth/register` · `login` · `logout` · `GET /api/auth/session`                                                           | Conta e sessão                                                                        |
+| `GET /api/me/favorites` · `PUT` e `DELETE /api/me/favorites/:nftId`                                                                | Favoritos (privados; idempotentes)                                                    |
+| `GET /api/cart` · `POST /cart/items` · `PATCH` e `DELETE /cart/items/:itemId` · `PUT` e `DELETE /cart/coupon` · `POST /cart/merge` | Carrinho                                                                              |
+| `POST /api/quotes`                                                                                                                 | Cotação: preços atuais, cupom, taxa de rede e total                                   |
+| `POST /api/orders` (`Idempotency-Key`) · `GET /api/orders/:id`                                                                     | Pedido                                                                                |
+| `GET` e `PATCH /api/me/profile` · `PUT /me/avatar` · `POST /me/password`                                                           | Perfil                                                                                |
+| `GET/POST /api/me/wallets` · `PATCH /me/wallets/:id` · `POST /me/wallets/:id/connect` · `disconnect`                               | Carteiras                                                                             |
+
+Pipeline de todo handler: **autenticação → posse do recurso → corpo validado com `zod.strictObject` →
+regra no service → problem+json**. O **preço nunca vem do cliente**: o servidor recalcula tudo na cotação e
+na criação do pedido. Recurso de outro usuário responde 404 (não 403), para não revelar que existe.
+
+## 3. Eventos em tempo real (Socket.IO)
+
+Conexão única por sessão, só depois de os mocks estarem prontos, `transports: ['websocket']`,
+autenticada por `auth: { token }`.
+
+| Evento          | Dados                                  | Efeito no cliente                            |
+| --------------- | -------------------------------------- | -------------------------------------------- |
+| `nft.updated`   | `price`, `editions[{ id, available }]` | Atualiza detalhe e catálogo no cache         |
+| `order.updated` | `status`, `txHash`, `rejectionReason`  | Atualiza o pedido; a tela de resultado reage |
+
+Todo evento traz `eventId`, `resource {type, id}`, `version`, `occurredAt` e, nos privados, `userId`.
+
+## 4. Sessão
+
+- Token **opaco**, de 2 h, devolvido no login e no cadastro. Senhas guardadas com PBKDF2-SHA256 (100 mil
+  iterações, WebCrypto) no mock. Credenciais incorretas e e-mail inexistente dão a **mesma** resposta.
+- O token fica em `localStorage` e vai em `Authorization: Bearer`. **Limitação:** sem httpOnly (não há
+  servidor que defina o cookie); a CSP restritiva reduz o risco de XSS que o exporia.
+- Sessão expirada (401) limpa o cache privado, pede o login de novo (modal) e **volta ao destino** depois (`safeRedirect`
+  recusa URLs externas). **Logout** = desconectar o socket + `queryClient.clear()`, então nada de um
+  usuário aparece para o próximo.
+- Chaves privadas do cache começam por `['me', userId, …]`.
+
+## 5. Carrinho
+
+O **servidor é a fonte do carrinho** (`staleTime: 0`). Visitante usa `X-Guest-Cart` (id em
+`localStorage`); ao entrar, `POST /cart/merge` junta os itens ao carrinho da conta. Mutations são
+**otimistas** com rollback e aviso se falham (a tela não mente). Cotação e cupom vêm de `POST /quotes`;
+a interface só exibe, não calcula.
+
+## 6. Estratégia de cache e retries
+
+- Queries com chaves em fábricas; `staleTime`: catálogo e detalhe 30 s, dados privados 60 s, carrinho,
+  cotação e pedido 0.
+- **Retry:** até 2 tentativas com backoff exponencial, **só** para falha de rede, timeout ou 5xx.
+  Nunca para 4xx. Mutations não repetem sozinhas.
+- Parâmetros do catálogo vivem na URL (`validateSearch` com `default` e `catch`): link compartilhável,
+  voltar do navegador correto, e resposta fora de ordem não sobrescreve a mais nova.
+
+## 7. Reconciliação REST × Socket.IO
+
+O REST é a verdade; o socket é um atalho. O `RealtimeSync` aplica cada evento ao cache **somente se**:
+
+1. o `zod` valida o evento;
+2. `userId`, quando presente, é o da sessão;
+3. o `eventId` ainda não foi visto (dedupe);
+4. a `version` é **maior** que a conhecida para aquele recurso (descarta fora de ordem e repetidos).
+
+Ao **reconectar**, o cliente invalida e refaz as consultas ativas por REST, pois eventos podem ter
+sido perdidos enquanto estava fora. Nesta ordem de confiança, um evento nunca "desfaz" um dado mais novo.
+
+**Compra:** o pedido nasce `pending` e só vira `confirmed` ou `rejected` por resposta da simulação
+(evento ou nova consulta). A interface nunca confirma sozinha. O `POST /orders` leva
+`Idempotency-Key`; se a resposta se perde, reenviar com a mesma chave devolve o **mesmo** pedido, e o
+envio em andamento fica guardado para ser retomado após refresh.
+
+## 8. Decisões de UX
+
+- **Mobile-first com 2 displays:** base mobile e um único breakpoint `lg` (1024 px) para desktop. O
+  tablet (768) usa o layout mobile esticado, com grids fluidos (`auto-fill/minmax`, `clamp`).
+- **Login e cadastro em modal** (centralizado no desktop; tela cheia no mobile). `/entrar` e `/cadastro`
+  são atalhos que abrem o modal.
+- **Skeletons com shimmer** com as dimensões do conteúdo (CLS < 0,1) e respeito a `prefers-reduced-motion`.
+- **Estados completos** em toda tela de dados: carregando, vazio, erro com "Tentar de novo".
+- **Acessibilidade:** teclado e foco visível, foco preso em diálogos e drawers, erros ligados aos campos,
+  `aria-live` para mutations e eventos em tempo real, axe sem violação grave nas telas.
+- **Mudança de valores na compra** exige nova confirmação explícita do usuário.
+
+## 9. Segurança
+
+CSP restritiva (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `nosniff`,
+`Referrer-Policy` e `Permissions-Policy` definidos em `vercel.json` e aplicados também no `vite preview`,
+então os testes rodam sob os mesmos headers da produção. A CSP segue a ADR-0002 sem relaxamentos (sem
+`unsafe-inline` nem `unsafe-eval`); por isso o zod roda sem JIT (seção 10).
+
+## 10. Performance
+
+Medida com Lighthouse 13 (`pnpm lighthouse`, mediana de 3 execuções, build de demonstração, cenário
+padrão, mocks ligados): resultados em [`lighthouse/RESULTADOS.md`](./lighthouse/RESULTADOS.md). O que
+sustenta a nota no mobile (4× CPU, 4G simulado):
+
+- **Imagens:** `srcset`/`sizes` com WebP, dimensões fixas (sem CLS) e `fetchpriority="high"` na imagem do LCP.
+- **JS no caminho crítico:** o modal de login (react-hook-form + Radix) só é baixado na primeira abertura
+  (`AuthDialogHost`); rotas e telas pesadas são divididas por rota; o Socket.IO é um import dinâmico (fora do
+  bundle inicial).
+- **Chunk dos mocks:** vai em `modulepreload` (descarregado em paralelo ao app) e não leva a lista de
+  sufixos públicos do `tldts` (~250 KB), que o MSW puxa para um cookie jar que não usamos (a sessão é
+  Bearer). O alias está em `vite.config.ts` e a limitação em `src/mocks/shims/tldts.ts`. É poda de código
+  morto de uma dependência: nenhuma imagem, fonte ou funcionalidade da entrega é removida (sem essa poda
+  o Performance mobile fica em ~88).
+- **zod sem JIT** (`jitless`, em `contracts/zod-config.ts`, importado primeiro no `main.tsx`): o JIT usa
+  `new Function`, que a CSP (sem `unsafe-eval`) bloqueia e registra como erro. A validação é idêntica.
+- **Sourcemaps** de produção ligados (depuração e auditoria de boas práticas).
+
+A margem do Performance mobile é curta (90 contra a meta de 90): o LCP simulado (~3,4 s) é limitado pela
+cadeia app → mocks → service worker → API → imagem, que só existe porque o "backend" roda no navegador.
+
+## 11. Limitações conhecidas
+
+- O "backend" roda no navegador: não há rede real, e o estado vive no `localStorage` do visitante.
+- Sem rate limiting (não faria sentido sem servidor). Credenciais fictícias estão no código do mock.
+- O mock só entrega eventos pelo transporte WebSocket (limitação do binding Socket.IO do MSW).
+- O service worker e o `crypto.subtle` exigem contexto seguro: use `localhost` ou HTTPS.
+- Token em `localStorage` (seção 4).
+
+## 12. Desvios do layout (sem Figma)
+
+O layout é a imagem `frontend-mkt-nfes.png`; não havia arquivo Figma. Desvios assumidos:
+
+- **Rodapé:** sem o ícone do LinkedIn (a biblioteca de marcas usada não o inclui); "Criadores", "Aprenda" e
+  vários links de rodapé e conta aparecem como "(em breve)", pois fora do escopo do enunciado.
+- **Barra inferior mobile:** sem o botão central de leitura (scan), que não tem função no enunciado.
+- **Faixas de blog/promoção e aba de avaliações/compartilhar:** fora do escopo.
+- **Faixa de preços do catálogo:** 0,39 a 12,38 ETH (dados fictícios), não 0,82 a 12,38.
+- **Imagens:** um placeholder único para todos os NFTs (as imagens finais são trocadas depois); a descrição
+  (`alt`) é por NFT. Fonte: Roboto Mono, empacotada localmente.
+- **Login em modal** nos dois displays, em vez de página no mobile.
